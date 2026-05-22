@@ -1,0 +1,1776 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mabdaul Qiroat — Tezkor o'qitish</title>
+<style>
+:root{
+  --bg:#f7f3ea; --fg:#22201b; --card:#fffdf7; --line:#e5dfd1;
+  --acc:#8b5a2b; --acc2:#a36b3a; --ok:#4f7d3d; --err:#b54a3a; --muted:#7a7567;
+  --gold:#c8a449; --rtl-bg:#fbf6e8;
+}
+[data-theme="dark"]{
+  --bg:#1a1814; --fg:#e8e4d8; --card:#252219; --line:#3a3528;
+  --acc:#d4a065; --acc2:#e0b27a; --ok:#7eb55a; --err:#e07158; --muted:#8e887a;
+  --gold:#e8c46b; --rtl-bg:#2a2618;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  background:var(--bg);color:var(--fg);line-height:1.55;font-size:15px;
+  min-height:100vh;
+}
+.ar{
+  font-family:"Amiri","Scheherazade New","Traditional Arabic","Times New Roman",serif;
+  direction:rtl;font-size:1.5em;line-height:2.1;color:var(--fg);
+}
+.ar-inline{font-family:"Amiri","Scheherazade New",serif;direction:rtl;unicode-bidi:embed;font-size:1.2em}
+header{
+  background:linear-gradient(135deg,var(--acc),var(--acc2));
+  color:#fff;padding:18px 20px;box-shadow:0 2px 10px rgba(0,0,0,.1);
+  position:sticky;top:0;z-index:50;
+}
+header .row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header h1{font-size:20px;font-weight:700;letter-spacing:.3px}
+header .sub{font-size:12px;opacity:.9;margin-top:2px}
+header button{
+  background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.3);
+  padding:6px 12px;border-radius:6px;cursor:pointer;font-size:13px;
+}
+header button:hover{background:rgba(255,255,255,.25)}
+nav.tabs{
+  display:flex;gap:2px;background:var(--card);border-bottom:1px solid var(--line);
+  overflow-x:auto;position:sticky;top:64px;z-index:40;
+}
+nav.tabs button{
+  background:transparent;color:var(--fg);border:0;padding:14px 18px;
+  cursor:pointer;font-size:14px;font-weight:500;white-space:nowrap;
+  border-bottom:3px solid transparent;
+}
+nav.tabs button.active{color:var(--acc);border-bottom-color:var(--acc);background:var(--bg)}
+nav.tabs button:hover:not(.active){background:var(--bg)}
+main{max-width:960px;margin:0 auto;padding:20px}
+section{display:none}
+section.active{display:block;animation:fade .2s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:10px;
+  padding:18px;margin-bottom:16px;
+}
+.card h2{font-size:18px;color:var(--acc);margin-bottom:10px;font-weight:600}
+.card h3{font-size:15px;color:var(--fg);margin:12px 0 6px;font-weight:600}
+.muted{color:var(--muted);font-size:13px}
+
+/* HOME */
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:10px 0}
+.stat{background:var(--bg);padding:12px;border-radius:8px;border:1px solid var(--line);text-align:center}
+.stat .v{font-size:24px;font-weight:700;color:var(--acc)}
+.stat .l{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-top:2px}
+.progress-bar{height:8px;background:var(--bg);border-radius:99px;overflow:hidden;margin:8px 0;border:1px solid var(--line)}
+.progress-bar > div{height:100%;background:linear-gradient(90deg,var(--acc),var(--gold));transition:width .4s}
+
+/* LESSONS LIST */
+.lesson-row{
+  display:flex;align-items:center;gap:12px;padding:12px;
+  background:var(--card);border:1px solid var(--line);border-radius:8px;margin-bottom:8px;
+  cursor:pointer;transition:transform .1s;
+}
+.lesson-row:hover{transform:translateX(2px);border-color:var(--acc)}
+.lesson-row .num{
+  width:36px;height:36px;border-radius:50%;background:var(--acc);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0
+}
+.lesson-row .num.done{background:var(--ok)}
+.lesson-row .info{flex:1;min-width:0}
+.lesson-row .title{font-weight:600;font-size:14px}
+.lesson-row .topic{font-size:12px;color:var(--muted);margin-top:2px}
+.lesson-row .pct{font-size:12px;color:var(--acc);font-weight:600}
+
+/* LESSON DETAIL */
+.lesson-detail .text-box{
+  background:var(--rtl-bg);padding:16px;border-radius:8px;
+  border-right:4px solid var(--acc);margin:12px 0;
+}
+.lesson-detail table{
+  width:100%;border-collapse:collapse;margin:10px 0;font-size:14px;
+}
+.lesson-detail table th,.lesson-detail table td{
+  padding:8px 10px;border:1px solid var(--line);text-align:left;
+}
+.lesson-detail table th{background:var(--bg);font-weight:600;color:var(--acc)}
+.lesson-detail table td.ar{font-size:1.15em;direction:rtl;text-align:right}
+
+.btn{
+  background:var(--acc);color:#fff;border:0;padding:9px 16px;border-radius:6px;
+  cursor:pointer;font-size:14px;font-weight:500;transition:opacity .15s;
+}
+.btn:hover{opacity:.9}
+.btn.sec{background:transparent;color:var(--acc);border:1px solid var(--acc)}
+.btn.ok{background:var(--ok)}
+.btn.err{background:var(--err)}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+
+/* FLASHCARDS */
+.fc-wrap{max-width:520px;margin:20px auto;text-align:center}
+.flashcard{
+  background:var(--card);border:2px solid var(--line);border-radius:14px;
+  padding:40px 24px;min-height:240px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;cursor:pointer;
+  box-shadow:0 4px 16px rgba(0,0,0,.06);transition:transform .2s;
+  user-select:none;
+}
+.flashcard:hover{transform:translateY(-2px)}
+.flashcard .ar{font-size:2.4em;color:var(--acc);margin-bottom:8px}
+.flashcard .uz{font-size:1.4em;font-weight:600}
+.flashcard .translit{color:var(--muted);font-size:14px;margin-top:6px;font-style:italic}
+.flashcard .hint{color:var(--muted);font-size:12px;margin-top:14px;text-transform:uppercase;letter-spacing:1px}
+.fc-controls{display:flex;gap:8px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.fc-meta{display:flex;justify-content:space-between;margin-bottom:12px;font-size:13px;color:var(--muted)}
+.lesson-select{
+  padding:8px;border-radius:6px;border:1px solid var(--line);background:var(--card);
+  color:var(--fg);font-size:14px;width:100%;margin-bottom:12px;
+}
+
+/* QUIZ */
+.quiz-q{font-size:18px;margin:16px 0;padding:14px;background:var(--bg);border-radius:8px}
+.quiz-opt{
+  display:block;width:100%;text-align:left;padding:12px 14px;margin:6px 0;
+  background:var(--card);border:1px solid var(--line);border-radius:8px;
+  cursor:pointer;font-size:14px;color:var(--fg);transition:all .1s;
+}
+.quiz-opt:hover{border-color:var(--acc)}
+.quiz-opt.correct{background:rgba(79,125,61,.15);border-color:var(--ok);color:var(--ok)}
+.quiz-opt.wrong{background:rgba(181,74,58,.15);border-color:var(--err);color:var(--err)}
+
+/* MASHQ */
+.mashq-item{
+  background:var(--card);border:1px solid var(--line);border-radius:8px;
+  padding:14px;margin-bottom:10px;
+}
+.mashq-item .uz{font-weight:600;margin-bottom:8px}
+.mashq-item textarea{
+  width:100%;padding:8px;border:1px solid var(--line);border-radius:6px;
+  background:var(--bg);color:var(--fg);font-family:"Amiri",serif;direction:rtl;
+  font-size:1.1em;min-height:50px;resize:vertical;
+}
+.mashq-answer{
+  margin-top:10px;padding:10px;background:var(--bg);border-radius:6px;
+  border-left:3px solid var(--ok);display:none;
+}
+.mashq-answer.show{display:block}
+
+/* GRAMMAR */
+.grammar-block{margin-bottom:20px}
+.grammar-block table{font-size:13px}
+.grammar-block table td.ar{font-size:1.1em}
+
+footer{text-align:center;padding:20px;color:var(--muted);font-size:12px;border-top:1px solid var(--line);margin-top:30px}
+
+@media(max-width:600px){
+  nav.tabs{top:60px}
+  nav.tabs button{padding:12px 12px;font-size:13px}
+  .flashcard .ar{font-size:2em}
+  main{padding:14px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="row">
+    <div>
+      <h1>📖 Mabdaul Qiroat</h1>
+      <div class="sub">Sanъatulloh Bekpo'lat · 15 dars · Tezkor o'qitish dasturi</div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button id="themeBtn">🌙</button>
+      <button id="resetBtn" title="Progressni o'chir">↺</button>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs">
+  <button data-tab="home" class="active">🏠 Bosh</button>
+  <button data-tab="lessons">📚 Darslar</button>
+  <button data-tab="flash">🃏 Lug'at</button>
+  <button data-tab="mashq">✍️ Mashq</button>
+  <button data-tab="quiz">🎯 Test</button>
+  <button data-tab="grammar">📋 Grammatika</button>
+</nav>
+
+<main>
+
+<!-- HOME -->
+<section id="home" class="active">
+  <div class="card">
+    <h2>Salom! 30 kunda Mabdaul Qiroat</h2>
+    <p>Bu dastur sizga kitobni <b>tezkor va izchil</b> o'rganishga yordam beradi. Asoslanadi:</p>
+    <ul style="margin:10px 0 10px 20px;font-size:14px">
+      <li><b>SRS (Spaced Repetition)</b> — lug'atni qaytariq orqali yodlash</li>
+      <li><b>Active recall</b> — flashcardlar ikki yo'nalishda</li>
+      <li><b>Translation drilling</b> — kitobning mashqlari avtomatik tekshiruv</li>
+      <li><b>Grammar tables</b> — fe'l tuslamasi va zamirlar har vaqt qo'lda</li>
+    </ul>
+    <h3>📅 4 haftalik reja</h3>
+    <table style="width:100%;font-size:13px;margin-top:6px">
+      <tr><td><b>Hafta 1</b></td><td>1-5 darslar · ~50 so'z · هَذَا/هَذِهِ · فِي/عَلَى</td></tr>
+      <tr><td><b>Hafta 2</b></td><td>6-10 darslar · shaxs zamirlari · mozi/muzore jadvali</td></tr>
+      <tr><td><b>Hafta 3</b></td><td>11-15 darslar · ko'plik shakllari · muttasil zamirlar</td></tr>
+      <tr><td><b>Hafta 4</b></td><td>Takror + test · har kuni 20 ta flashcard</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>📊 Sizning progressingiz</h2>
+    <div class="stat-grid" id="statGrid"></div>
+    <div>
+      <div style="display:flex;justify-content:space-between;font-size:13px">
+        <span>Umumiy</span><span id="totalPct">0%</span>
+      </div>
+      <div class="progress-bar"><div id="totalBar" style="width:0%"></div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>⚡ Bugungi tavsiya</h2>
+    <p id="recText" style="margin-bottom:12px">Boshlash uchun "Darslar"ga bosing va 1-darsdan boshlang.</p>
+    <div class="btn-row">
+      <button class="btn" onclick="showTab('lessons')">📚 Darslarga o'tish</button>
+      <button class="btn sec" onclick="showTab('flash')">🃏 Lug'at mashqi</button>
+    </div>
+  </div>
+</section>
+
+<!-- LESSONS LIST + DETAIL -->
+<section id="lessons">
+  <div id="lessonsList"></div>
+  <div id="lessonDetail" class="lesson-detail" style="display:none"></div>
+</section>
+
+<!-- FLASHCARDS -->
+<section id="flash">
+  <div class="card">
+    <h2>🃏 Lug'at flashcards</h2>
+    <p class="muted">Kartani bosing — javobni ko'ring. Keyin: <b>Bilmadim / Qiyin / Bilaman</b> tugmasini tanlang. SRS algoritmi sizga keyin qachon ko'rsatishni hisoblaydi.</p>
+    <select id="fcLessonFilter" class="lesson-select">
+      <option value="all">Barcha darslar</option>
+    </select>
+    <div style="display:flex;gap:8px">
+      <button class="btn" onclick="startFlash('ar2uz')">عربى → O'zbekcha</button>
+      <button class="btn sec" onclick="startFlash('uz2ar')">O'zbekcha → عربى</button>
+    </div>
+  </div>
+  <div id="fcArea" style="display:none">
+    <div class="fc-wrap">
+      <div class="fc-meta">
+        <span id="fcProgress"></span>
+        <span id="fcDirection"></span>
+      </div>
+      <div class="flashcard" id="fcCard" onclick="flipCard()">
+        <div id="fcFront"></div>
+        <div class="hint">↑ Bosing</div>
+      </div>
+      <div class="fc-controls" id="fcControls" style="display:none">
+        <button class="btn err" onclick="rateCard(0)">❌ Bilmadim</button>
+        <button class="btn sec" onclick="rateCard(1)">🤔 Qiyin</button>
+        <button class="btn ok" onclick="rateCard(2)">✅ Bilaman</button>
+      </div>
+      <div style="margin-top:14px"><button class="btn sec" onclick="exitFlash()">← Ortga</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- MASHQ -->
+<section id="mashq">
+  <div class="card">
+    <h2>✍️ Mashq — tarjima qiling</h2>
+    <p class="muted">Darsni tanlang. Har bir o'zbekcha jumlani arabchaga tarjima qiling, keyin "Javobni ko'rsat" tugmasini bosing.</p>
+    <select id="mashqLessonSel" class="lesson-select"></select>
+  </div>
+  <div id="mashqArea"></div>
+</section>
+
+<!-- QUIZ -->
+<section id="quiz">
+  <div class="card">
+    <h2>🎯 Mini-test</h2>
+    <p class="muted">10 ta tasodifiy savol — to'g'ri javobni tanlang. Test natija sizning progressingizga qo'shiladi.</p>
+    <select id="quizLessonFilter" class="lesson-select">
+      <option value="all">Barcha darslardan</option>
+    </select>
+    <button class="btn" onclick="startQuiz()">▶️ Testni boshlash</button>
+  </div>
+  <div id="quizArea"></div>
+</section>
+
+<!-- GRAMMAR -->
+<section id="grammar">
+  <div class="card">
+    <h2>📋 Tezkor grammatika</h2>
+    <p class="muted">Eng muhim jadvallar — har vaqt qo'lda. Kitob ichidan tanlab olingan.</p>
+  </div>
+  <div id="grammarContent"></div>
+</section>
+
+</main>
+
+<footer>
+  Mabdaul Qiroat (1-qism) · Sanъatulloh Bekpo'lat (1885–1954) · Klassik madrasa darsligi<br>
+  Bu dastur — talabaning yordamchisi. Ustoz bilan birga foydalaning.
+</footer>
+
+<script>
+// ============== DATA ==============
+const LESSONS = [
+{
+  n:1, titleAr:"الدَّرْسُ الأَوَّلُ", titleUz:"1-dars",
+  topic:"Maktab buyumlari (kitob, qalam, daftar, doska)",
+  grammar:"هَذَا / هَذِهِ — \"bu\" (erkak/ayol)",
+  text:"هَذَا كِتَابٌ. هَذِهِ مِسْطَرَةٌ. أَيْنَ السَّبُّورَةُ؟ أَيْنَ الْمِحْبَرَةُ؟ هَاتِ الْكُرَّاسَةَ. هَذَا وَرَقٌ. خُذِ الْكِتَابَ. مَا هَذِهِ؟ — مِسْطَرَةٌ. هَاتِ قَلَمَ الْحِبْرِ. خُذِ الرِّيشَةَ. أَيْنَ الْكُرَّاسَةُ؟ هَذَا الْوَرَقُ. أَيْنَ الْحِبْرُ.",
+  trans:"Bu kitob. Bu chizg'ich. Doska qaerda? Siyohdon qaerda? Daftarni keltir. Bu varaq. Kitobni ol. Bu nima? — chizg'ich. Ruchkani keltir. Peroni ol. Daftar qaerda? Bu varaq. Siyoh qaerda?",
+  vocab:[
+    ["كِتَابٌ","kitābun","kitob","كُتُبٌ"],
+    ["لَوْحٌ","lawḥun","lavha, taxtacha","أَلْوَاحٌ"],
+    ["قَلَمٌ","qalamun","qalam","أَقْلاَمٌ"],
+    ["كُرَّاسَةٌ","kurrāsatun","daftar","دَفَاتِرُ"],
+    ["وَرَقَةٌ","waraqatun","qog'oz, varaq","أَوْرَاقٌ"],
+    ["مِسْطَرَةٌ","misṭaratun","chizg'ich","مَسَاطِرُ"],
+    ["مِحْبَرَةٌ","miḥbaratun","siyohdon","مَحَابِرُ"],
+    ["سَبُّورَةٌ","sabbūratun","doska","سَبُّورَاتٌ"],
+    ["حِبْرٌ","ḥibrun","siyoh","حُبُورٌ"],
+    ["رِيشَةٌ","rīšatun","pat, pero",""],
+    ["هَذَا","hāḏā","bu (erkak)",""],
+    ["هَذِهِ","hāḏihi","bu (ayol)",""],
+    ["أَيْنَ؟","ayna","qaerda?",""],
+    ["مَا؟","mā","nima?",""],
+    ["خُذْ","ḫuḏ","ol (amr)",""],
+    ["هَاتِ","hāti","keltir (amr)",""],
+  ],
+  mashq:[
+    ["Daftar qaerda?","أَيْنَ الْكُرَّاسَةُ؟"],
+    ["Chizg'ich qaerda?","أَيْنَ الْمِسْطَرَةُ؟"],
+    ["Bu qalam.","هَذَا قَلَمٌ."],
+    ["Bu qog'oz.","هَذَا وَرَقٌ."],
+    ["Siyohdonni bering.","هَاتِ الْمِحْبَرَةَ."],
+    ["Kitobni oling.","خُذِ الْكِتَابَ."],
+    ["Bu nima? — taxtacha.","مَا هَذَا؟ — لَوْحٌ."],
+    ["Pero qaerda?","أَيْنَ الرِّيشَةُ؟"],
+    ["Sharikli ruchkani oling.","خُذْ قَلَمَ الْحِبْرِ."],
+    ["Daftarni bering.","هَاتِ الْكُرَّاسَةَ."],
+  ]
+},
+{
+  n:2, titleAr:"الدَّرْسُ الثَّانِي", titleUz:"2-dars",
+  topic:"Sinf, stol, kursi, dars",
+  grammar:"هُنَا (bu yerda), هُنَاكَ (u yerda), فِي (-da)",
+  text:"هَذَا كُرْسِيٌّ. هَذِهِ مِنْضَدَةٌ. أَيْنَ الْمُعَلِّمُ؟ — فِي الْمَدْرَسَةِ. التِّلْمِيذُ يَكْتُبُ. التِّلْمِيذُ يَقْرَأُ الدَّرْسَ. أَيْنَ الْمَكْتَبُ؟ — هُنَا.",
+  trans:"Bu kursi. Bu stol. Muallim qaerda? — maktabda. O'quvchi yozyapti. O'quvchi darsni o'qiyapti. Stol qaerda? — bu yerda.",
+  vocab:[
+    ["مُعَلِّمٌ","muʿallimun","o'qituvchi","مُعَلِّمُونَ"],
+    ["كُرْسِيٌّ","kursīyyun","stul, kursi","كَرَاسِيٌّ"],
+    ["مَدْرَسَةٌ","madrasatun","maktab","مَدَارِسُ"],
+    ["فَصْلٌ","faṣlun","sinf","فُصُولٌ"],
+    ["مَكْتَبٌ","maktabun","stol","مَكَاتِبُ"],
+    ["دَرْسٌ","darsun","dars","دُرُوسٌ"],
+    ["تِلْمِيذٌ","tilmīḏun","o'quvchi","تَلاَمِذَةٌ"],
+    ["هُنَا","hunā","bu yerda",""],
+    ["هُنَاكَ","hunāka","u yerda",""],
+    ["فِي","fī","-da, ichida",""],
+    ["كَتَبَ","kataba","yozdi",""],
+    ["يَكْتُبُ","yaktubu","yozadi",""],
+    ["اُكْتُبْ","uktub","yoz (amr)",""],
+    ["دَخَلَ","daḫala","kirdi",""],
+    ["قَعَدَ","qaʿada","o'tirdi",""],
+    ["فَهِمَ","fahima","angladi",""],
+  ],
+  mashq:[
+    ["Bu kursi.","هَذَا كُرْسِيٌّ."],
+    ["Bu stol.","هَذَا مَكْتَبٌ."],
+    ["O'qituvchi qaerda? — maktabda.","أَيْنَ الْمُعَلِّمُ؟ — فِي الْمَدْرَسَةِ."],
+    ["O'quvchi yozyapti.","التِّلْمِيذُ يَكْتُبُ."],
+    ["O'quvchi darsni o'qiyapti.","التِّلْمِيذُ يَقْرَأُ الدَّرْسَ."],
+    ["Daftarni ol.","خُذِ الدَّفْتَرَ."],
+    ["Stol qaerda? — bu yerda.","أَيْنَ الْمَكْتَبُ؟ — هُنَا."],
+  ]
+},
+{
+  n:3, titleAr:"الدَّرْسُ الثَّالِثُ", titleUz:"3-dars",
+  topic:"Sumka, qaychi, deraza, soat, chiroq, xona",
+  grammar:"عَلَى (ustida), مَنْ؟ (kim?)",
+  text:"خُذِ الْمِقْلَمَةَ. مَا هَذَا؟ — شُبَّاكٌ. أَيْنَ الْمِصْبَاحُ؟ مَنْ هَذَا؟ — مُعَلِّمٌ. اُقْعُدْ عَلَى الْكُرْسِيِّ. أَيْنَ الطَّبَاشِيرُ؟ — عَلَى مَكْتَبِ الْمُعَلِّمِ. مَنْ يَقْرَأُ الْكِتَابَ فِي الْفَصْلِ؟",
+  trans:"Qalamdonni ol. Bu nima? — deraza. Chiroq qaerda? Bu kim? — muallim. Kursiga o'tir. Bo'r qaerda? — o'qituvchining stoli ustida. Sinfda kitobni kim o'qiyapti?",
+  vocab:[
+    ["مِحْفَظَةٌ","miḥfaẓatun","sumka","مَحَافِظُ"],
+    ["مِبْرَاةٌ","mibrātun","qalamtarosh","مَبَارٍ"],
+    ["شُبَّاكٌ","šubbākun","deraza","شَبَابِيكُ"],
+    ["مِقْلَمَةٌ","miqlamatun","qalamdon","مَقَالِمُ"],
+    ["سَاعَةٌ","sāʿatun","soat","سَاعَاتٌ"],
+    ["مِصْبَاحٌ","miṣbāḥun","chiroq","مَصَابِيحُ"],
+    ["كِبْرِيتٌ","kibrītun","gugurt",""],
+    ["حُجْرَةٌ","ḥuǧratun","xona","حُجُرَاتٌ"],
+    ["طَبَاشِيرُ","ṭabāšīru","bo'r",""],
+    ["عَلَى","ʿalā","ustida",""],
+    ["مَنْ؟","man","kim?",""],
+    ["اُدْخُلْ","udḫul","kir (amr)",""],
+    ["اُقْعُدْ","uqʿud","o'tir (amr)",""],
+  ],
+  mashq:[
+    ["Qalamtaroshni bering.","هَاتِ الْمِبْرَاةَ."],
+    ["Kursiga o'tir.","اُقْعُدْ عَلَى الْكُرْسِيِّ."],
+    ["Xonaga kir.","أُدْخُلِ الْحُجْرَةَ."],
+    ["Darsni o'qi.","اِقْرَأِ الدَّرْسَ."],
+    ["Darsni fahmla.","اِفْهَمِ الدَّرْسَ."],
+    ["Kim yozyapti?","مَنْ يَكْتُبُ؟"],
+    ["Kim xonaga kiryapti?","مَنْ يَدْخُلُ الْحُجْرَةَ؟"],
+  ]
+},
+{
+  n:4, titleAr:"الدَّرْسُ الرَّابِعُ", titleUz:"4-dars",
+  topic:"Choy, qahva, ovqat, uy, hovli",
+  grammar:"O'tgan zamon (كَتَبَ) zamirlar jadvali · بِـ (bilan) · يَا (ey)",
+  text:"أَيْنَ الْكِتَابُ؟ — الْكِتَابُ عَلَى مَكْتَبِ الْمُعَلِّمِ. سَعِيدٌ يَشْرَبُ الشَّايَ بِالْفِنْجَانِ. عُثْمَانُ يَأْكُلُ الطَّبِيخَ. هَاتِ الْمِسْطَرَةَ يَا مَحْمُودُ. اُكْتُبْ بِالطَّبَاشِيرِ.",
+  trans:"Kitob qaerda? — kitob o'qituvchining stoli ustida. Said piyolada choy ichyapti. Usmon ovqatni yeyapti. Ey Mahmud, chizg'ichni ber. Bo'r bilan yoz.",
+  vocab:[
+    ["فِنْجَانٌ","finǧānun","piyola","فَنَاجِينُ"],
+    ["إِبْرِيقُ الشَّايِ","ʾibrīqu-š-šāyi","choynak",""],
+    ["بَيْتٌ","baytun","uy","بُيُوتٌ"],
+    ["دَارٌ","dārun","hovli","دُورٌ"],
+    ["رَفٌّ","raffun","tokcha","رُفُوفٌ"],
+    ["وَلَدٌ","waladun","bola","أَوْلاَدٌ"],
+    ["طَبِيخٌ","ṭabīḫun","ovqat","أَطْعِمَةٌ"],
+    ["شَايٌ","šāyun","choy",""],
+    ["قَهْوَةٌ","qahwatun","qahva",""],
+    ["سُكَّرٌ","sukkarun","shakar",""],
+    ["يَا","yā","ey (chorlash)",""],
+    ["بِـ","bi-","bilan",""],
+    ["أَكَلَ","akala","yedi",""],
+    ["شَرِبَ","šariba","ichdi",""],
+    ["كُلْ","kul","ye (amr)",""],
+    ["اِشْرَبْ","išrab","ich (amr)",""],
+  ],
+  mashq:[
+    ["Choyni ich.","اِشْرَبِ الشَّايَ."],
+    ["Ovqatni ye.","كُلِ الطَّبِيخَ."],
+    ["Ey Mahmud, chizg'ichni ber.","يَا مَحْمُودُ، هَاتِ الْمِسْطَرَةَ."],
+    ["Ey Ahmad, choynakni ol.","يَا أَحْمَدُ، خُذْ إِبْرِيقَ الشَّايِ."],
+    ["Bo'r bilan yoz.","اُكْتُبْ بِالطَّبَاشِيرِ."],
+    ["Daftarga qalam bilan yoz.","اُكْتُبْ عَلَى الدَّفْتَرِ بِالْقَلَمِ."],
+    ["Bu bola qahvani ichyapti.","هَذَا الْوَلَدُ يَشْرَبُ الْقَهْوَةَ."],
+  ]
+},
+{
+  n:5, titleAr:"الدَّرْسُ الْخَامِسُ", titleUz:"5-dars",
+  topic:"Joynamoz, karavot, dahliz, mehmonxona",
+  grammar:"Muzore (kelasi zamon) jadvali",
+  text:"أَيْنَ الْمُصَلَّى؟ هَاتِ الْمِسْوَاكَ. سَلِيمٌ يَحْفَظُ الدَّرْسَ. الْوَلَدُ يَنَامُ عَلَى السَّرِيرِ. مَحْمُودٌ يَأْكُلُ الْخُبْزَ. كُلِ اللَّحْمَ. تَعَالَ هُنَا.",
+  trans:"Joynamoz qaerda? Misvokni ber. Salim darsini yodlayapti. Bola karavotda uxlayapti. Mahmud nonni yeyapti. Go'shtni ye. Bu yerga kel.",
+  vocab:[
+    ["خِزَانَةٌ","ḫizānatun","shkaf","خَزَائِنُ"],
+    ["سَرِيرٌ","sarīrun","karavot","سُرُرٌ"],
+    ["مِسْوَاكٌ","miswākun","misvok","مَسَاوِيكُ"],
+    ["مُصَلَّى","muṣallā","joynamoz","مُصَلَّيَاتٌ"],
+    ["لَحْمٌ","laḥmun","go'sht","لُحُومٌ"],
+    ["خُبْزٌ","ḫubzun","non",""],
+    ["تَعَالَ","taʿāla","kel (amr)",""],
+    ["بَابٌ","bābun","eshik","أَبْوَابٌ"],
+    ["نَامَ","nāma","uxladi",""],
+    ["يَنَامُ","yanāmu","uxlaydi",""],
+    ["حَفِظَ","ḥafiẓa","yodladi",""],
+    ["يَحْفَظُ","yaḥfaẓu","yodlaydi",""],
+  ],
+  mashq:[
+    ["Bu yerga kel.","تَعَالَ هُنَا."],
+    ["Darsni yodla.","اِحْفَظِ الدَّرْسَ."],
+    ["Bola karavotda uxlayapti.","الْوَلَدُ يَنَامُ عَلَى السَّرِيرِ."],
+    ["Bu joynamozdir.","هَذَا مُصَلَّى."],
+    ["Bu eshikdir.","هَذَا بَابٌ."],
+    ["Kitob qaerda? — shkafda.","أَيْنَ الْكِتَابُ؟ — فِي الْخِزَانَةِ."],
+    ["O'quvchi go'shtni yeyapti.","التِّلْمِيذُ يَأْكُلُ اللَّحْمَ."],
+  ]
+},
+{
+  n:6, titleAr:"الدَّرْسُ السَّادِسُ", titleUz:"6-dars",
+  topic:"Hayvonlar 1: ot, ho'kiz, qo'y, xo'roz, it",
+  grammar:"Munfasil zamirlar (أَنَا، أَنْتَ، هُوَ)",
+  text:"هُوَ تِلْمِيذٌ. أَنْتَ تِلْمِيذٌ. أَنَا مُعَلِّمٌ. الْفَرَسُ يَرْكُضُ. الدِّيكُ يَصِيحُ. أَيْنَ الثَّوْرُ؟ مَتَى تَقْرَأُ؟ أُخْرُجْ مِنَ الْفَصْلِ. أَنَا أَكْتُبُ.",
+  trans:"U o'quvchi. Sen o'quvchisan. Men o'qituvchiman. Ot yuguryapti. Xo'roz qichqiryapti. Ho'kiz qaerda? Qachon o'qiysan? Sinfdan chiq. Men yozyapman.",
+  vocab:[
+    ["ثَوْرٌ","ṯawrun","ho'kiz","ثِيرَانٌ"],
+    ["دِيكٌ","dīkun","xo'roz","دُيُوكٌ"],
+    ["كَلْبٌ","kalbun","it","كِلاَبٌ"],
+    ["فَرَسٌ","farasun","ot","أَفْرَاسٌ"],
+    ["مُهْرٌ","muhrun","tojchoq","أَمْهَارٌ"],
+    ["بَقَرَةٌ","baqaratun","sigir",""],
+    ["عِجْلٌ","ʿiǧlun","buzoq","عُجُولٌ"],
+    ["دَجَاجَةٌ","daǧāǧatun","tovuq",""],
+    ["أَنَا","ʾanā","men",""],
+    ["أَنْتَ","ʾanta","sen (erkak)",""],
+    ["هُوَ","huwa","u (erkak)",""],
+    ["نَحْنُ","naḥnu","biz",""],
+    ["مَتَى؟","matā","qachon?",""],
+    ["مِنْ","min","-dan",""],
+    ["رَكَضَ","rakaḍa","yugurdi",""],
+    ["خَرَجَ","ḫaraǧa","chiqdi",""],
+  ],
+  mashq:[
+    ["Ot yuguryapti.","الْفَرَسُ يَرْكُضُ."],
+    ["Sigir qaerda? — bu yerda.","أَيْنَ الْبَقَرَةُ؟ — هُنَا."],
+    ["Sen darsni o'qiyapsan.","أَنْتَ تَقْرَأُ الدَّرْسَ."],
+    ["Men xonadan chiqyapman.","أَنَا أَخْرُجُ مِنَ الْحُجْرَةِ."],
+    ["U choyni ichyapti.","هُوَ يَشْرَبُ الشَّايَ."],
+    ["Xo'roz qichqiryapti.","الدِّيكُ يَصِيحُ."],
+    ["Zaldan chiq.","اُخْرُجْ مِنَ الرَّدْهَةِ."],
+  ]
+},
+{
+  n:7, titleAr:"الدَّرْسُ السَّابِعُ", titleUz:"7-dars",
+  topic:"Koptok, pichoq, baliq, sut, suzish",
+  grammar:"قَبْلَ (oldin), بَعْدَ (keyin), هَلْ؟ (...mi?)",
+  text:"التِّلْمِيذُ يَلْعَبُ بِالْكُرَّةِ. السَّمَكُ يَسْبَحُ فِي الْمَاءِ. أَنَا أَشْرَبُ اللَّبَنَ. أَنَا أَلْعَبُ بَعْدَ الدَّرْسِ. هَلْ هَذَا فَرَسٌ؟ نَعَمْ هَذَا فَرَسٌ.",
+  trans:"O'quvchi koptok bilan o'ynayapti. Baliq suvda suzyapti. Men sut ichyapman. Men darsdan keyin o'ynayman. Bu otmi? Ha, bu ot.",
+  vocab:[
+    ["سِكِّينٌ","sikkīnun","pichoq","سَكَاكِينُ"],
+    ["قِنِّينَةٌ","qinnīnatun","shisha idish",""],
+    ["كُرَّةٌ","kurratun","koptok",""],
+    ["سَمَكٌ","samakun","baliq","أَسْمَاكٌ"],
+    ["مَاءٌ","māʾun","suv","مِيَاهٌ"],
+    ["قَبْلَ","qabla","oldin",""],
+    ["بَعْدَ","baʿda","keyin",""],
+    ["لَبَنٌ","labanun","sut",""],
+    ["هَلْ؟","hal","-mi?",""],
+    ["نَعَمْ","naʿam","ha",""],
+    ["لاَ","lā","yo'q",""],
+    ["لَعِبَ","laʿiba","o'ynadi",""],
+    ["سَبَحَ","sabaḥa","suzdi",""],
+    ["قَامَ","qāma","turdi",""],
+    ["نَظَرَ","naẓara","qaradi",""],
+  ],
+  mashq:[
+    ["Koptokni ol.","خُذِ الْكُرَّةَ."],
+    ["Baliq suvda suzyapti.","السَّمَكُ يَسْبَحُ فِي الْمَاءِ."],
+    ["Sinfga kir.","أُدْخُلِ الْفَصْلَ."],
+    ["Darsdan keyin o'ynaysanmi?","هَلْ تَلْعَبُ بَعْدَ الدَّرْسِ؟"],
+    ["Mushuk go'shtni yeyapti.","الْهِرُّ يَأْكُلُ اللَّحْمَ."],
+    ["Derazadan qaradingmi?","هَلْ نَظَرْتَ مِنَ الشُّبَّاكِ؟"],
+    ["Buzoq suv ichyapti.","الْعِجْلُ يَشْرَبُ الْمَاءَ."],
+  ]
+},
+{
+  n:8, titleAr:"الدَّرْسُ الثَّامِنُ", titleUz:"8-dars",
+  topic:"Oila — ota, ona, aka, opa",
+  grammar:"Muttasil zamirlar (ـِي، ـكَ، ـهُ) · Izafat",
+  text:"هَذَا قَلَمُ فَرِيدٍ. هَذَا قَلَمُكَ. هَذَا قَلَمِي. التِّلْمِيذُ يَقْرَأُ دَرْسَهُ. هُوَ يُطِيعُ أُمَّهُ. الأَخُ يُحِبُّ أُخْتَهُ. هَذَا أَبِي.",
+  trans:"Bu Faridning qalami. Bu sening qalaming. Bu mening qalamim. O'quvchi darsini o'qiyapti. U onasiga itoat qiladi. Aka opasini yaxshi ko'radi. Bu mening otam.",
+  vocab:[
+    ["اِبْنٌ","ʾibnun","o'g'il","أَبْنَاءٌ"],
+    ["بِنْتٌ","bintun","qiz","بَنَاتٌ"],
+    ["أَبٌ","ʾabun","ota","آبَاءٌ"],
+    ["أُمٌّ","ʾummun","ona","أُمَّهَاتٌ"],
+    ["أَخٌ","ʾaḫun","aka, uka","إِخْوَةٌ"],
+    ["أُخْتٌ","ʾuḫtun","opa, singil","أَخَوَاتٌ"],
+    ["ـِي","-ī","mening (qo'shma)",""],
+    ["ـكَ","-ka","sening (erkak)",""],
+    ["ـهُ","-hu","uning (erkak)",""],
+    ["ـهَا","-hā","uning (ayol)",""],
+    ["ـنَا","-nā","bizning",""],
+    ["أَحَبَّ","aḥabba","yaxshi ko'rdi",""],
+    ["يُحِبُّ","yuḥibbu","yaxshi ko'radi",""],
+    ["أَطَاعَ","aṭāʿa","itoat qildi",""],
+    ["يُطِيعُ","yuṭīʿu","itoat qiladi",""],
+  ],
+  mashq:[
+    ["Bu mening qalamim.","هَذَا قَلَمِي."],
+    ["Darsingni o'qi.","اِقْرَأْ دَرْسَكَ."],
+    ["Soatingni ol.","خُذْ سَاعَتَكَ."],
+    ["Farid darsini o'qiyapti.","فَرِيدٌ يَقْرَأُ دَرْسَهُ."],
+    ["Salim singlisini yaxshi ko'radi.","سَلِيمٌ يُحِبُّ أُخْتَهُ."],
+    ["Otam qaerda? — uyda.","أَيْنَ أَبِي؟ — فِي الْبَيْتِ."],
+    ["Bu mening o'quvchim.","هَذَا تِلْمِيذِي."],
+  ]
+},
+{
+  n:9, titleAr:"الدَّرْسُ التَّاسِعُ", titleUz:"9-dars",
+  topic:"Hayvonlar 2: ot, eshak, ayiq, bo'ri",
+  grammar:"إِلَى (-ga), يُوجَدُ (bor)",
+  text:"رَكِبَ أَبِي حِصَانَهُ. فَتَحَ سَلِيمٌ الشُّبَّاكَ. التِّلْمِيذُ ذَهَبَ إِلَى الْمَدْرَسَةِ. أَنَا فَتَحْتُ الشُّبَّاكَ. يُوجَدُ الذِّئْبُ فِي الْغَابَةِ. أَيْنَ تَذْهَبُ؟",
+  trans:"Otam ayg'ir otini mindi. Salim derazani ochdi. O'quvchi maktabga ketdi. Men derazani ochdim. O'rmonda bo'ri topiladi. Qayerga ketyapsan?",
+  vocab:[
+    ["حِصَانٌ","ḥiṣānun","ayg'ir, ot","حُصُنٌ"],
+    ["حِمَارٌ","ḥimārun","eshak","حَمِيرٌ"],
+    ["دُبٌّ","dubbun","ayiq","دِبَبَةٌ"],
+    ["ذِئْبٌ","ḏiʾbun","bo'ri","ذِئَابٌ"],
+    ["غَابَةٌ","ġābatun","o'rmon","غَابَاتٌ"],
+    ["حَدِيقَةٌ","ḥadīqatun","bog'","حَدَائِقُ"],
+    ["مَكْتُوبٌ","maktūbun","xat","مَكَاتِيبُ"],
+    ["فَأْرٌ","faʾrun","sichqon","فِئْرَانٌ"],
+    ["هِرٌّ","hirrun","mushuk","هِرَرَةٌ"],
+    ["إِلَى","ʾilā","-ga",""],
+    ["فَتَحَ","fataḥa","ochdi",""],
+    ["رَكِبَ","rakiba","mindi",""],
+    ["ذَهَبَ","ḏahaba","ketdi",""],
+    ["يُوجَدُ","yūǧadu","topiladi",""],
+  ],
+  mashq:[
+    ["O'quvchi qaerda? — bog'da.","أَيْنَ التِّلْمِيذُ؟ — فِي الْحَدِيقَةِ."],
+    ["Farid eshikni ochdi.","فَرِيدٌ فَتَحَ الْبَابَ."],
+    ["O'qituvchi sinfga kirdi.","الْمُعَلِّمُ دَخَلَ الْفَصْلَ."],
+    ["O'rmonda ayiq bor.","يُوجَدُ الدُّبُّ فِي الْغَابَةِ."],
+    ["Madrasaga bordim.","ذَهَبْتُ إِلَى الْمَدْرَسَةِ."],
+    ["Sut ichdim.","شَرِبْتُ اللَّبَنَ."],
+    ["Mushuk sichqonni yeyapti.","الْهِرُّ يَأْكُلُ الْفَأْرَ."],
+  ]
+},
+{
+  n:10, titleAr:"الدَّرْسُ العَاشِرُ", titleUz:"10-dars",
+  topic:"Qoshiq, sanchqi, lagan, tuz, sho'rva",
+  grammar:"لِمَ؟ (nega?), فَوْقَ (ustida), تَحْتَ (tagida)",
+  text:"هَاتِ الشَّوْكَةَ. سَلِيمٌ يَضْحَكُ وَأَخُوهُ يَبْكِي. أُسْكُتْ يَا أَخِي. لِمَ تَضْحَكُ يَا فَرِيدُ؟ قُمْتُ فَقَرَأْتُ دَرْسِي. أَيْنَ الْمِلْحُ؟ تَحْتَ السَّرِيرِ.",
+  trans:"Sanchqini ber. Salim kulyapti va ukasi yig'layapti. Jim bo'l ey ukam. Nega kulyapsan ey Farid? Turib darsimni o'qidim. Tuz qaerda? Karavot tagida.",
+  vocab:[
+    ["شَوْكَةٌ","šawkatun","sanchqi (vilka)",""],
+    ["طَبَقٌ","ṭabaqun","lagan, tovoq","أَطْبَاقٌ"],
+    ["مِلْعَقَةٌ","milʿaqatun","qoshiq","مَلاَعِقُ"],
+    ["طَعَامٌ","ṭaʿāmun","ovqat","أَطْعِمَةٌ"],
+    ["مِلْحٌ","milḥun","tuz","أَمْلاَحٌ"],
+    ["مِمْلَحَةٌ","mimlaḥatun","tuzdon",""],
+    ["فَوْقَ","fawqa","ustida",""],
+    ["تَحْتَ","taḥta","tagida",""],
+    ["لِمَ؟","lima","nega?",""],
+    ["لِمَاذَا؟","limāḏā","nima uchun?",""],
+    ["ضَحِكَ","ḍaḥika","kuldi",""],
+    ["بَكَى","bakā","yig'ladi",""],
+    ["سَكَتَ","sakata","jim bo'ldi",""],
+  ],
+  mashq:[
+    ["Madrasaga bordim.","ذَهَبْتُ إِلَى الْمَدْرَسَةِ."],
+    ["Nega yig'layapsan?","لِمَ تَبْكِي؟"],
+    ["Nega kulyapsan?","لِمَ تَضْحَكُ؟"],
+    ["Mening otim.","فَرَسِي."],
+    ["O'qituvchimni yaxshi ko'raman.","أُحِبُّ مُعَلِّمِي."],
+    ["Kitob parta ustida.","الْكِتَابُ عَلَى مَقْعَدِ التِّلْمِيذِ."],
+    ["Eshakni minding.","رَكِبْتَ الْحِمَارَ."],
+  ]
+},
+{
+  n:11, titleAr:"الدَّرْسُ الْحَادِيَ عَشَرَ", titleUz:"11-dars",
+  topic:"Qaychi, qadah, boy/kambag'al, ko'p/oz",
+  grammar:"ذَلِكَ (anavi), أَمَامَ (oldida), وَرَاءَ (orqasida)",
+  text:"هَذَا سِكِّينٌ وَذَلِكَ مِقَصٌّ. عَطِشْتُ كَثِيرًا فَشَرِبْتُ مَاءً. هَذَا الرَّجُلُ غَنِيٌّ وَذَلِكَ فَقِيرٌ. هَذَا قَلِيلٌ وَهَذَا كَثِيرٌ. التِّلْمِيذُ يَقْرَأُ أَمَامَ مُعَلِّمِهِ.",
+  trans:"Bu pichoq va anavi qaychi. Juda chanqab suv ichdim. Bu kishi boy va anavi kambag'al. Bu oz va bu ko'p. O'quvchi o'qituvchisi oldida o'qiyapti.",
+  vocab:[
+    ["مِقَصٌّ","miqaṣṣun","qaychi","مَقَاصُّ"],
+    ["قَدَحٌ","qadaḥun","qadah, stakan","أَقْدَاحٌ"],
+    ["قَلِيلٌ","qalīlun","oz",""],
+    ["كَثِيرٌ","kaṯīrun","ko'p",""],
+    ["غَنِيٌّ","ġanīyyun","boy","أَغْنِيَاءُ"],
+    ["فَقِيرٌ","faqīrun","kambag'al","فُقَرَاءُ"],
+    ["رَجُلٌ","raǧulun","kishi, erkak","رِجَالٌ"],
+    ["ذَلِكَ","ḏālika","anavi (erkak)",""],
+    ["تِلْكَ","tilka","anavi (ayol)",""],
+    ["أَمَامَ","ʾamāma","oldida",""],
+    ["وَرَاءَ","warāʾa","orqasida",""],
+    ["قَطَعَ","qaṭaʿa","kesdi",""],
+    ["عَطِشَ","ʿaṭiša","chanqadi",""],
+  ],
+  mashq:[
+    ["Qaychi qaerda?","أَيْنَ الْمِقَصُّ؟"],
+    ["Qadah qaerda?","أَيْنَ الْقَدَحُ؟"],
+    ["Nonni kesdim.","قَطَعْتُ الْخُبْزَ."],
+    ["Bu kishi kambag'al, buni esa boy.","هَذَا الرَّجُلُ فَقِيرٌ وَذَلِكَ غَنِيٌّ."],
+    ["Ko'p o'qidim.","قَرَأْتُ كَثِيرًا."],
+    ["Farid o'qituvchisi oldida darsini o'qiyapti.","فَرِيدٌ يَقْرَأُ دَرْسَهُ أَمَامَ مُعَلِّمِهِ."],
+    ["Bu mening eshagim.","هَذَا حِمَارِي."],
+  ]
+},
+{
+  n:12, titleAr:"الدَّرْسُ الثَّانِيَ عَشَرَ", titleUz:"12-dars",
+  topic:"Ko'plik shakllari (jamʿ taksīr · jamʿ sālim)",
+  grammar:"Ko'plik fe'l tuslamasi (يَكْتُبُونَ، اُكْتُبُوا)",
+  text:"هَاتِ الْمَسَاطِرَ. خُذِ الأَقْلاَمَ. اِفْتَحِ الأَبْوَابَ. التَّلاَمِذَةُ يَقْرَؤُونَ الدَّرْسَ. نَحْنُ نَلْعَبُ بَعْدَ الدَّرْسِ. هُمْ يَفْهَمُونَ الدَّرْسَ. أَنْتُمْ تَحْفَظُونَ الدَّرْسَ.",
+  trans:"Chizg'ichlarni ber. Qalamlarni ol. Eshiklarni och. O'quvchilar darsni o'qiyaptilar. Biz darsdan keyin o'ynaymiz. Ular darsni anglaydilar. Sizlar darsni yodlaysizlar.",
+  vocab:[
+    ["كُتُبٌ","kutubun","kitoblar",""],
+    ["أَقْلاَمٌ","aqlāmun","qalamlar",""],
+    ["مَسَاطِرُ","masāṭiru","chizg'ichlar",""],
+    ["دُرُوسٌ","durūsun","darslar",""],
+    ["أَبْوَابٌ","abwābun","eshiklar",""],
+    ["تَلاَمِذَةٌ","talāmiḏatun","o'quvchilar",""],
+    ["مَدَارِسُ","madārisu","maktablar",""],
+    ["أَنْتُمْ","ʾantum","sizlar",""],
+    ["هُمْ","hum","ular (erkak)",""],
+    ["يَكْتُبُونَ","yaktubūna","yozadilar",""],
+    ["تَكْتُبُونَ","taktubūna","yozasizlar",""],
+    ["نَكْتُبُ","naktubu","yozamiz",""],
+    ["اُكْتُبُوا","uktubū","yozinglar",""],
+    ["سَاحَةُ الدَّارِ","sāḥatu-d-dāri","hovli maydoni",""],
+  ],
+  mashq:[
+    ["Qalamlar bilan yozamiz.","نَكْتُبُ بِالأَقْلاَمِ."],
+    ["Chizg'ichlar qaerda?","أَيْنَ الْمَسَاطِرُ؟"],
+    ["O'quvchilar darsni o'qiyaptilar.","التَّلاَمِذَةُ يَقْرَؤُونَ الدَّرْسَ."],
+    ["Sizlar ko'p o'ynayapsiz.","أَنْتُمْ تَلْعَبُونَ كَثِيرًا."],
+    ["Qayerga ketyapsizlar? Madrasaga.","أَيْنَ تَذْهَبُونَ؟ — إِلَى الْمَدْرَسَةِ."],
+    ["Ular ovqatni yeyaptilar.","هُمْ يَأْكُلُونَ الطَّعَامَ."],
+    ["Qahvani ichdim.","شَرِبْتُ الْقَهْوَةَ."],
+  ]
+},
+{
+  n:13, titleAr:"الدَّرْسُ الثَّالِثَ عَشَرَ", titleUz:"13-dars",
+  topic:"Bobo, buvi, ota-ona, qarindoshlar",
+  grammar:"أَيُّهَا / أَيَّتُهَا (ey...), هَؤُلاَءِ (bular)",
+  text:"هَذَا جَدِّي وَجَدَّتِي. أُحِبُّ جَدِّي وَجَدَّتِي جِدًّا. الأَوْلاَدُ يُطِيعُونَ آبَاءَهُمْ. الآبَاءُ يُحِبُّونَ أَبْنَاءَهُمْ كَثِيرًا. اِقْرَؤُوا دُرُوسَكُمْ أَيُّهَا التَّلاَمِذَةُ.",
+  trans:"Bu mening bobom va buvim. Bobomni va buvimni juda yaxshi ko'raman. Bolalar otalariga itoat qiladilar. Otalar o'g'illarini juda yaxshi ko'radilar. Ey o'quvchilar, darslaringizni o'qing.",
+  vocab:[
+    ["جَدٌّ","ǧaddun","bobo","أَجْدَادٌ"],
+    ["جَدَّةٌ","ǧaddatun","buvi","جَدَّاتٌ"],
+    ["أَوْلاَدٌ","awlādun","bolalar",""],
+    ["إِخْوَةٌ","iḫwatun","aka-ukalar",""],
+    ["أَخَوَاتٌ","aḫawātun","opa-singillar",""],
+    ["أَبْنَاءٌ","abnāʾun","o'g'illar",""],
+    ["بَنَاتٌ","banātun","qizlar",""],
+    ["آبَاءٌ","ābāʾun","otalar",""],
+    ["أُمَّهَاتٌ","ummahātun","onalar",""],
+    ["بَلْدَةٌ","baldatun","shahar","بِلاَدٌ"],
+    ["أَيُّهَا","ʾayyuhā","ey (erkak ko'plik)",""],
+    ["أَيَّتُهَا","ʾayyatuhā","ey (ayol ko'plik)",""],
+    ["هَؤُلاَءِ","hāʾulāʾi","bular",""],
+    ["جِدًّا","ǧiddan","juda",""],
+  ],
+  mashq:[
+    ["Ey bola, eshikni och.","يَا وَلَدُ، اِفْتَحِ الْبَابَ."],
+    ["Bobomni va buvimni juda yaxshi ko'raman.","أُحِبُّ جَدِّي وَجَدَّتِي جِدًّا."],
+    ["Qog'ozlar qaerda?","أَيْنَ الأَوْرَاقُ؟"],
+    ["Eshiklarni oching.","اِفْتَحُوا الأَبْوَابَ."],
+    ["Bular mening singillarim.","هَؤُلاَءِ أَخَوَاتِي."],
+    ["Bular sening ukalaring.","هَؤُلاَءِ إِخْوَتُكَ."],
+    ["Darsimni o'qidim.","قَرَأْتُ دَرْسِي."],
+  ]
+},
+{
+  n:14, titleAr:"الدَّرْسُ الرَّابِعَ عَشَرَ", titleUz:"14-dars",
+  topic:"Taom yeyish, shahar nomlari (Buxoro, Samarqand)",
+  grammar:"تَعَلَّمَ / عَلَّمَ (V/II bob fe'llari)",
+  text:"بِالسَّكَاكِينِ نَقْطَعُ الْخُبْزَ. أَيْنَ وَضَعْتَ كِتَابِي؟ ضَعُوا الْكُتُبَ فِي الصُّنْدُوقِ. نَحْنُ نَتَعَلَّمُ فِي الْمَدْرَسَةِ مِيرْ عَرَبْ فِي مَدِينَةِ بُخَارَى. جَاءَ التِّلْمِيذُ إِلَى الْمَدْرَسَةِ.",
+  trans:"Pichoqlar bilan nonni kesamiz. Kitobimni qayerga qo'yding? Kitoblarni sandiqqa qo'yinglar. Biz Buxoro shahridagi Mir Arab madrasasida ta'lim olamiz. O'quvchi madrasaga keldi.",
+  vocab:[
+    ["سَكَاكِينُ","sakākīnu","pichoqlar",""],
+    ["مَلاَعِقُ","malāʿiqu","qoshiqlar",""],
+    ["فَنَاجِينُ","fanāǧīnu","piyolalar",""],
+    ["أَيْضًا","ʾayḍan","ham, yana",""],
+    ["مَشَى","mašā","yurdi",""],
+    ["يَمْشِي","yamšī","yuradi",""],
+    ["وَضَعَ","waḍaʿa","qo'ydi",""],
+    ["ضَعْ","ḍaʿ","qo'y (amr)",""],
+    ["بَرَى","barā","(qalamni) qaladi",""],
+    ["جَاءَ","ǧāʾa","keldi",""],
+    ["تَعَلَّمَ","taʿallama","ta'lim oldi",""],
+    ["يَتَعَلَّمُ","yataʿallamu","ta'lim oladi",""],
+    ["عَلَّمَ","ʿallama","o'rgatdi",""],
+    ["يُعَلِّمُ","yuʿallimu","o'rgatadi",""],
+    ["مَدِينَةٌ","madīnatun","shahar","مُدُنٌ"],
+  ],
+  mashq:[
+    ["Nonni pichoq bilan kes.","اِقْطَعِ الْخُبْزَ بِالسِّكِّينِ."],
+    ["Pichoqlar qaerda?","أَيْنَ السَّكَاكِينُ؟"],
+    ["Kitobni shkafga qo'y.","ضَعِ الْكِتَابَ فِي الْخِزَانَةِ."],
+    ["Sen o'qiysanmi? Ha, o'qiyman.","هَلْ أَنْتَ تَقْرَأُ؟ — نَعَمْ أَقْرَأُ."],
+    ["Ko'p o'qinglar.","اِقْرَؤُوا كَثِيرًا."],
+    ["Kel, darsimizni o'qiymiz.","تَعَالَ نَقْرَأُ دَرْسَنَا."],
+    ["Ey Abdulloh, darsingni o'qidingmi?","هَلْ قَرَأْتَ دَرْسَكَ يَا عَبْدَ اللهِ؟"],
+  ]
+},
+{
+  n:15, titleAr:"الدَّرْسُ الْخَامِسَ عَشَرَ", titleUz:"15-dars",
+  topic:"Mehmondorchilik, do'st-yor (takrorlash darsi)",
+  grammar:"مَعَ (bilan birga), فَقَطْ (faqat), الآنَ (hozir)",
+  text:"مَتَى جِئْتَ يَا سَعِيدُ؟ — الآنَ فَقَطْ. مَعَ مَنْ جِئْتَ؟ — مَعَ صَاحِبِي عُثْمَانَ. اِشْتَرَيْتُ قَلَمًا وَمِسْطَرَةً وَكِتَابًا. هَلْ بَاعَ أَبُوكَ بَقَرَتَهُ؟",
+  trans:"Ey Said, qachon kelding? — Hozirgina. Kim bilan kelding? — Do'stim Usmon bilan. Qalam, chizg'ich va kitob sotib oldim. Otang sigirini sotdimi?",
+  vocab:[
+    ["صَاحِبٌ","ṣāḥibun","do'st","أَصْحَابٌ"],
+    ["مِصْبَاحٌ","miṣbāḥun","chiroq","مَصَابِيحُ"],
+    ["فَقَطْ","faqaṭ","faqat",""],
+    ["الآنَ","al-āna","hozir",""],
+    ["مَعَ","maʿa","bilan birga",""],
+    ["ثُمَّ","ṯumma","so'ngra",""],
+    ["اِشْتَرَى","ištarā","sotib oldi",""],
+    ["يَشْتَرِي","yaštarī","sotib oladi",""],
+    ["بَاعَ","bāʿa","sotdi",""],
+    ["يَبِيعُ","yabīʿu","sotadi",""],
+    ["رَأَى","raʾā","ko'rdi",""],
+    ["يَرَى","yarā","ko'radi",""],
+    ["خَادِمٌ","ḫādimun","xizmatchi","خَدَمٌ"],
+    ["سُوقٌ","sūqun","bozor","أَسْوَاقٌ"],
+  ],
+  mashq:[
+    ["Soatlar qaerda?","أَيْنَ السَّاعَاتُ؟"],
+    ["Darslaringizni o'qinglar.","اِقْرَؤُوا دُرُوسَكُمْ."],
+    ["Bu yerga qachon kelding?","مَتَى جِئْتَ هُنَا؟"],
+    ["Hozirgina.","الآنَ فَقَطْ."],
+    ["Kim bilan kelding?","مَعَ مَنْ جِئْتَ؟"],
+    ["O'quvchilar choyni ichdilar.","التَّلاَمِذَةُ شَرِبُوا الشَّايَ."],
+    ["Madrasaga bordingizmi? — Bordik.","هَلْ ذَهَبْتُمْ إِلَى الْمَدْرَسَةِ؟ — ذَهَبْنَا."],
+    ["Bu yerga kel, o'ynaymiz.","تَعَالَ هُنَا، نَلْعَبُ."],
+  ]
+},
+{
+  n:16, titleAr:"الدَّرْسُ السَّادِسَ عَشَرَ", titleUz:"16-dars",
+  topic:"Oshpaz, xizmatchi, oshxona, taqiq",
+  grammar:"لاَ + muzore = taqiq (-ma!) · لاَ تَفْعَلْ",
+  text:"الطَّبَّاخُ يَطْبُخُ الطَّعَامَ فِي الْمَطْبَخِ. الْخَادِمُ يَنْظِفُ الدَّارَ. لاَ تَلْعَبْ هُنَا يَا فَرِيدُ. لاَ تَأْكُلْ كَثِيرًا. لاَ تَخْرُجْ مِنَ الْفَصْلِ. اِجْلِسْ عَلَى الْكُرْسِيِّ. اُسْكُتْ يَا وَلَدُ. هَذِهِ الْحُجْرَةُ نَظِيفَةٌ وَتِلْكَ وَسِخَةٌ. لاَ تَكْتُبْ بِالطَّبَاشِيرِ عَلَى الْحَائِطِ.",
+  trans:"Oshpaz oshxonada ovqat pishiryapti. Xizmatchi hovlini tozalayapti. Ey Farid, bu yerda o'ynama. Ko'p yema. Sinfdan chiqma. Kursiga o'tir. Ey bola, jim bo'l. Bu xona toza va anavi iflos. Devorga bo'r bilan yozma.",
+  vocab:[
+    ["طَبَّاخٌ","ṭabbāḫun","oshpaz","طَبَّاخُونَ"],
+    ["خَادِمٌ","ḫādimun","xizmatchi","خَدَمٌ"],
+    ["مَطْبَخٌ","maṭbaḫun","oshxona","مَطَابِخُ"],
+    ["نَظِيفٌ","naẓīfun","toza",""],
+    ["وَسِخٌ","wasiḫun","iflos",""],
+    ["حَائِطٌ","ḥāʾiṭun","devor","حِيطَانٌ"],
+    ["لاَ","lā","-ma (taqiq)",""],
+    ["طَبَخَ","ṭabaḫa","pishirdi",""],
+    ["يَطْبُخُ","yaṭbuḫu","pishiradi",""],
+    ["نَظَّفَ","naẓẓafa","tozaladi",""],
+    ["يُنَظِّفُ","yunaẓẓifu","tozalaydi",""],
+    ["جَلَسَ","ǧalasa","o'tirdi",""],
+    ["اِجْلِسْ","iǧlis","o'tir (amr)",""],
+  ],
+  mashq:[
+    ["Bu yerda o'ynama.","لاَ تَلْعَبْ هُنَا."],
+    ["Sinfdan chiqma.","لاَ تَخْرُجْ مِنَ الْفَصْلِ."],
+    ["Ko'p yema.","لاَ تَأْكُلْ كَثِيرًا."],
+    ["Oshpaz oshxonada ovqat pishiryapti.","الطَّبَّاخُ يَطْبُخُ الطَّعَامَ فِي الْمَطْبَخِ."],
+    ["Xizmatchi xonani tozalayapti.","الْخَادِمُ يُنَظِّفُ الْحُجْرَةَ."],
+    ["Bu xona toza.","هَذِهِ الْحُجْرَةُ نَظِيفَةٌ."],
+    ["Bu kiyim iflos.","هَذَا اللِّبَاسُ وَسِخٌ."],
+    ["Devorga yozma.","لاَ تَكْتُبْ عَلَى الْحَائِطِ."],
+  ]
+},
+{
+  n:17, titleAr:"الدَّرْسُ السَّابِعَ عَشَرَ", titleUz:"17-dars",
+  topic:"Asbob-uskunalar: bolta, arra, supurgi, bolg'a",
+  grammar:"بِـ + asbob (asbob bilan)",
+  text:"هَاتِ الْفَأْسَ. خُذِ الْمِنْشَارَ. الْخَادِمُ يَكْنُسُ الدَّارَ بِالْمِكْنَسَةِ. اِكْسِرِ الْحَطَبَ بِالْفَأْسِ. هَذَا مِسْمَارٌ مِنَ الْحَدِيدِ. اُنْشُرِ الْخَشَبَ بِالْمِنْشَارِ. الْحَدَّادُ يَضْرِبُ بِالْمِطْرَقَةِ. النَّجَّارُ يَعْمَلُ الْبَابَ.",
+  trans:"Boltani ber. Arrani ol. Xizmatchi hovlini supurgi bilan supuryapti. O'tinni bolta bilan yor. Bu temirdan mix. Yog'ochni arra bilan ar. Temirchi bolg'a bilan uradi. Duradgor eshikni yasayapti.",
+  vocab:[
+    ["فَأْسٌ","faʾsun","bolta","فُؤُوسٌ"],
+    ["مِنْشَارٌ","minšārun","arra","مَنَاشِيرُ"],
+    ["مِكْنَسَةٌ","miknasatun","supurgi","مَكَانِسُ"],
+    ["مِطْرَقَةٌ","miṭraqatun","bolg'a","مَطَارِقُ"],
+    ["مِسْمَارٌ","mismārun","mix","مَسَامِيرُ"],
+    ["خَشَبٌ","ḫašabun","yog'och","أَخْشَابٌ"],
+    ["حَطَبٌ","ḥaṭabun","o'tin",""],
+    ["حَدِيدٌ","ḥadīdun","temir",""],
+    ["حَدَّادٌ","ḥaddādun","temirchi","حَدَّادُونَ"],
+    ["نَجَّارٌ","naǧǧārun","duradgor","نَجَّارُونَ"],
+    ["كَنَسَ","kanasa","supurdi",""],
+    ["كَسَرَ","kasara","sindirdi",""],
+    ["نَشَرَ","našara","arradi",""],
+    ["ضَرَبَ","ḍaraba","urdi",""],
+    ["عَمِلَ","ʿamila","ishladi, qildi",""],
+  ],
+  mashq:[
+    ["Bolta qaerda?","أَيْنَ الْفَأْسُ؟"],
+    ["Arrani ol.","خُذِ الْمِنْشَارَ."],
+    ["O'tinni bolta bilan kesdim.","قَطَعْتُ الْحَطَبَ بِالْفَأْسِ."],
+    ["Xizmatchi xonani supurgi bilan supuryapti.","الْخَادِمُ يَكْنُسُ الْحُجْرَةَ بِالْمِكْنَسَةِ."],
+    ["Bu mix temirdan.","هَذَا الْمِسْمَارُ مِنَ الْحَدِيدِ."],
+    ["Temirchi bolg'a bilan uryapti.","الْحَدَّادُ يَضْرِبُ بِالْمِطْرَقَةِ."],
+    ["Duradgor yog'ochni arradi.","النَّجَّارُ نَشَرَ الْخَشَبَ."],
+  ]
+},
+{
+  n:18, titleAr:"الدَّرْسُ الثَّامِنَ عَشَرَ", titleUz:"18-dars",
+  topic:"Qulf, kalit, beodob/odobli, sandiq",
+  grammar:"Sifatlar va ularning aksi · مُؤَدَّبٌ / فَظٌّ",
+  text:"هَذَا قُفْلٌ وَهَذَا مِفْتَاحٌ. اِفْتَحِ الصُّنْدُوقَ بِالْمِفْتَاحِ. أَغْلِقِ الْبَابَ. هَذَا التِّلْمِيذُ مُؤَدَّبٌ وَذَلِكَ فَظٌّ. الْوَلَدُ الْمُؤَدَّبُ يُطِيعُ وَالِدَيْهِ. لاَ تَكُنْ فَظًّا. أَيْنَ الْمِفْتَاحُ؟ — فِي جَيْبِي.",
+  trans:"Bu qulf va bu kalit. Sandiqni kalit bilan och. Eshikni yop. Bu o'quvchi odobli va anavi beodob. Odobli bola ota-onasiga itoat qiladi. Beodob bo'lma. Kalit qaerda? — cho'ntakda.",
+  vocab:[
+    ["قُفْلٌ","quflun","qulf","أَقْفَالٌ"],
+    ["مِفْتَاحٌ","miftāḥun","kalit","مَفَاتِيحُ"],
+    ["صُنْدُوقٌ","ṣundūqun","sandiq","صَنَادِيقُ"],
+    ["جَيْبٌ","ǧaybun","cho'ntak","جُيُوبٌ"],
+    ["مُؤَدَّبٌ","muʾaddabun","odobli","مُؤَدَّبُونَ"],
+    ["فَظٌّ","faẓẓun","beodob, dag'al",""],
+    ["وَالِدٌ","wālidun","ota","وَالِدُونَ"],
+    ["وَالِدَةٌ","wālidatun","ona","وَالِدَاتٌ"],
+    ["أَغْلَقَ","aġlaqa","yopdi",""],
+    ["يُغْلِقُ","yuġliqu","yopadi",""],
+    ["أَغْلِقْ","aġliq","yop (amr)",""],
+    ["فَتَحَ","fataḥa","ochdi",""],
+  ],
+  mashq:[
+    ["Qulf qaerda?","أَيْنَ الْقُفْلُ؟"],
+    ["Kalitni ber.","هَاتِ الْمِفْتَاحَ."],
+    ["Sandiqni kalit bilan och.","اِفْتَحِ الصُّنْدُوقَ بِالْمِفْتَاحِ."],
+    ["Eshikni yop.","أَغْلِقِ الْبَابَ."],
+    ["Bu bola odobli.","هَذَا الْوَلَدُ مُؤَدَّبٌ."],
+    ["Beodob bo'lma.","لاَ تَكُنْ فَظًّا."],
+    ["Odobli bola ota-onasiga itoat qiladi.","الْوَلَدُ الْمُؤَدَّبُ يُطِيعُ وَالِدَيْهِ."],
+  ]
+},
+{
+  n:19, titleAr:"الدَّرْسُ التَّاسِعَ عَشَرَ", titleUz:"19-dars",
+  topic:"Narvon, shamsiya, ko'cha, bog'cha",
+  grammar:"عِنْدَ (-da, yonida) · لِـ (-uchun, -niki)",
+  text:"الْمِظَلَّةُ عِنْدِي. هَاتِ السُّلَّمَ. اِصْعَدْ عَلَى السُّلَّمِ. لِمَنْ هَذِهِ الْمِظَلَّةُ؟ — لِأَخِي. هَذَا الشَّارِعُ طَوِيلٌ. هَذِهِ الْجُنَيْنَةُ صَغِيرَةٌ. الْأَوْلاَدُ يَمْشُونَ فِي الشَّارِعِ. لاَ تَلْعَبُوا فِي الشَّارِعِ.",
+  trans:"Shamsiya mendaki. Narvonni ber. Narvonga chiq. Bu shamsiya kimniki? — akamniki. Bu ko'cha uzun. Bu bog'cha kichik. Bolalar ko'chada yuribdilar. Ko'chada o'ynamanglar.",
+  vocab:[
+    ["مِظَلَّةٌ","miẓallatun","shamsiya","مِظَلاَّتٌ"],
+    ["سُلَّمٌ","sullamun","narvon","سَلاَلِمُ"],
+    ["شَارِعٌ","šāriʿun","ko'cha","شَوَارِعُ"],
+    ["جُنَيْنَةٌ","ǧunaynatun","bog'cha","جُنَيْنَاتٌ"],
+    ["طَوِيلٌ","ṭawīlun","uzun",""],
+    ["قَصِيرٌ","qaṣīrun","qisqa, kalta",""],
+    ["كَبِيرٌ","kabīrun","katta",""],
+    ["صَغِيرٌ","ṣaġīrun","kichik",""],
+    ["عِنْدَ","ʿinda","-da (yonida)",""],
+    ["لِـ","li-","-uchun, -niki",""],
+    ["صَعِدَ","ṣaʿida","ko'tarildi",""],
+    ["اِصْعَدْ","iṣʿad","ko'tarilg (amr)",""],
+    ["نَزَلَ","nazala","tushdi",""],
+  ],
+  mashq:[
+    ["Shamsiya qaerda?","أَيْنَ الْمِظَلَّةُ؟"],
+    ["Narvonni ber.","هَاتِ السُّلَّمَ."],
+    ["Bu shamsiya kimniki? — Akamniki.","لِمَنْ هَذِهِ الْمِظَلَّةُ؟ — لِأَخِي."],
+    ["Bu ko'cha uzun.","هَذَا الشَّارِعُ طَوِيلٌ."],
+    ["Bolalar ko'chada yuribdilar.","الْأَوْلاَدُ يَمْشُونَ فِي الشَّارِعِ."],
+    ["Ko'chada o'ynamanglar.","لاَ تَلْعَبُوا فِي الشَّارِعِ."],
+    ["Narvonga chiq.","اِصْعَدْ عَلَى السُّلَّمِ."],
+  ]
+},
+{
+  n:20, titleAr:"الدَّرْسُ العِشْرُونَ", titleUz:"20-dars",
+  topic:"Mevalar: olma, anor, tarvuz, qovun, uzum",
+  grammar:"لَذِيذٌ (mazali) · حُلْوٌ (shirin) · حَامِضٌ (nordon)",
+  text:"هَذَا تُفَّاحٌ وَهَذَا رُمَّانٌ. أُحِبُّ الْبِطِّيخَ. الشَّمَّامُ حُلْوٌ. التُّفَّاحُ الْأَحْمَرُ لَذِيذٌ. اِشْتَرَيْتُ تُفَّاحًا وَعِنَبًا. هَلْ أَكَلْتَ الرُّمَّانَ؟ — نَعَمْ، هُوَ حَامِضٌ قَلِيلاً. الْبِطِّيخُ كَبِيرٌ وَالشَّمَّامُ صَغِيرٌ.",
+  trans:"Bu olma va bu anor. Tarvuzni yaxshi ko'raman. Qovun shirin. Qizil olma mazali. Olma va uzum sotib oldim. Anorni yedingmi? — Ha, biroz nordon. Tarvuz katta va qovun kichik.",
+  vocab:[
+    ["تُفَّاحٌ","tuffāḥun","olma",""],
+    ["رُمَّانٌ","rummānun","anor",""],
+    ["بِطِّيخٌ","biṭṭīḫun","tarvuz",""],
+    ["شَمَّامٌ","šammāmun","qovun",""],
+    ["عِنَبٌ","ʿinabun","uzum",""],
+    ["إِجَّاصٌ","iǧǧāṣun","nok",""],
+    ["مِشْمِشٌ","mišmišun","o'rik",""],
+    ["لَذِيذٌ","laḏīḏun","mazali",""],
+    ["حُلْوٌ","ḥulwun","shirin",""],
+    ["حَامِضٌ","ḥāmiḍun","nordon",""],
+    ["أَحْمَرُ","aḥmaru","qizil",""],
+    ["أَصْفَرُ","aṣfaru","sariq",""],
+    ["أَخْضَرُ","aḫḍaru","yashil",""],
+    ["فَاكِهَةٌ","fākihatun","meva","فَوَاكِهُ"],
+  ],
+  mashq:[
+    ["Olmani yaxshi ko'raman.","أُحِبُّ التُّفَّاحَ."],
+    ["Tarvuz qaerda?","أَيْنَ الْبِطِّيخُ؟"],
+    ["Qizil olma mazali.","التُّفَّاحُ الْأَحْمَرُ لَذِيذٌ."],
+    ["Olma va uzum sotib oldim.","اِشْتَرَيْتُ تُفَّاحًا وَعِنَبًا."],
+    ["Anor nordon.","الرُّمَّانُ حَامِضٌ."],
+    ["Qovun shirin.","الشَّمَّامُ حُلْوٌ."],
+    ["Bu meva sariq.","هَذِهِ الْفَاكِهَةُ صَفْرَاءُ."],
+  ]
+},
+{
+  n:21, titleAr:"الدَّرْسُ الْحَادِي وَالعِشْرُونَ", titleUz:"21-dars",
+  topic:"Sonlar 1-10, narx-naviy",
+  grammar:"Sonlar (الأَعْدَادُ) · كَمْ؟ (qancha?) · يُسَاوِي (teng)",
+  text:"وَاحِدٌ، اِثْنَانِ، ثَلاَثَةٌ، أَرْبَعَةٌ، خَمْسَةٌ. سِتَّةٌ، سَبْعَةٌ، ثَمَانِيَةٌ، تِسْعَةٌ، عَشَرَةٌ. عِنْدِي خَمْسَةُ كُتُبٍ. اِشْتَرَيْتُ ثَلاَثَةَ أَقْلاَمٍ. كَمْ تُفَّاحَةً عِنْدَكَ؟ — عِنْدِي سَبْعُ تُفَّاحَاتٍ. كَمْ يُسَاوِي هَذَا الْكِتَابُ؟",
+  trans:"Bir, ikki, uch, to'rt, besh. Olti, etti, sakkiz, to'qqiz, o'n. Mening beshta kitobim bor. Uchta qalam sotib oldim. Senda nechta olma bor? — Yetti olma. Bu kitob qancha turadi?",
+  vocab:[
+    ["وَاحِدٌ","wāḥidun","bir",""],
+    ["اِثْنَانِ","iṯnāni","ikki",""],
+    ["ثَلاَثَةٌ","ṯalāṯatun","uch",""],
+    ["أَرْبَعَةٌ","arbaʿatun","to'rt",""],
+    ["خَمْسَةٌ","ḫamsatun","besh",""],
+    ["سِتَّةٌ","sittatun","olti",""],
+    ["سَبْعَةٌ","sabʿatun","etti",""],
+    ["ثَمَانِيَةٌ","ṯamāniyatun","sakkiz",""],
+    ["تِسْعَةٌ","tisʿatun","to'qqiz",""],
+    ["عَشَرَةٌ","ʿašaratun","o'n",""],
+    ["كَمْ؟","kam","qancha?",""],
+    ["يُسَاوِي","yusāwī","teng (turadi)",""],
+    ["عَدَدٌ","ʿadadun","son","أَعْدَادٌ"],
+    ["دِرْهَمٌ","dirhamun","dirham (pul)","دَرَاهِمُ"],
+  ],
+  mashq:[
+    ["Bir, ikki, uch, to'rt, besh.","وَاحِدٌ، اِثْنَانِ، ثَلاَثَةٌ، أَرْبَعَةٌ، خَمْسَةٌ."],
+    ["Mening beshta kitobim bor.","عِنْدِي خَمْسَةُ كُتُبٍ."],
+    ["Uchta qalam sotib oldim.","اِشْتَرَيْتُ ثَلاَثَةَ أَقْلاَمٍ."],
+    ["Senda nechta daftar bor?","كَمْ كُرَّاسَةً عِنْدَكَ؟"],
+    ["Bu kitob qancha turadi?","كَمْ يُسَاوِي هَذَا الْكِتَابُ؟"],
+    ["O'nta o'quvchi sinfda.","عَشَرَةُ تَلاَمِيذَ فِي الْفَصْلِ."],
+    ["Olti dirham.","سِتَّةُ دَرَاهِمَ."],
+  ]
+},
+{
+  n:22, titleAr:"الدَّرْسُ الثَّانِي وَالعِشْرُونَ", titleUz:"22-dars",
+  topic:"Sonlar 20-90, kutubxona",
+  grammar:"O'nliklar (عِشْرُونَ - تِسْعُونَ) · مِائَةٌ (yuz) · أَلْفٌ (ming)",
+  text:"عِشْرُونَ، ثَلاَثُونَ، أَرْبَعُونَ، خَمْسُونَ. سِتُّونَ، سَبْعُونَ، ثَمَانُونَ، تِسْعُونَ، مِائَةٌ. فِي الْمَكْتَبَةِ مِائَةُ كِتَابٍ. اِشْتَرَى أَبِي أَرْبَعِينَ تُفَّاحَةً. عِنْدَ الْمُعَلِّمِ خَمْسُونَ تِلْمِيذًا.",
+  trans:"Yigirma, o'ttiz, qirq, ellik. Oltmish, etmish, sakson, to'qson, yuz. Kutubxonada yuzta kitob bor. Otam qirq olma sotib oldi. O'qituvchining ellik o'quvchisi bor.",
+  vocab:[
+    ["عِشْرُونَ","ʿišrūna","yigirma",""],
+    ["ثَلاَثُونَ","ṯalāṯūna","o'ttiz",""],
+    ["أَرْبَعُونَ","arbaʿūna","qirq",""],
+    ["خَمْسُونَ","ḫamsūna","ellik",""],
+    ["سِتُّونَ","sittūna","oltmish",""],
+    ["سَبْعُونَ","sabʿūna","etmish",""],
+    ["ثَمَانُونَ","ṯamānūna","sakson",""],
+    ["تِسْعُونَ","tisʿūna","to'qson",""],
+    ["مِائَةٌ","miʾatun","yuz",""],
+    ["أَلْفٌ","alfun","ming",""],
+    ["مَكْتَبَةٌ","maktabatun","kutubxona","مَكَاتِبُ"],
+    ["نِصْفٌ","niṣfun","yarim","أَنْصَافٌ"],
+    ["رُبْعٌ","rubʿun","chorak","أَرْبَاعٌ"],
+  ],
+  mashq:[
+    ["Yigirma, o'ttiz, qirq.","عِشْرُونَ، ثَلاَثُونَ، أَرْبَعُونَ."],
+    ["Kutubxonada yuzta kitob.","فِي الْمَكْتَبَةِ مِائَةُ كِتَابٍ."],
+    ["Otam qirq olma sotib oldi.","اِشْتَرَى أَبِي أَرْبَعِينَ تُفَّاحَةً."],
+    ["Bizning sinfda ellik o'quvchi.","فِي فَصْلِنَا خَمْسُونَ تِلْمِيذًا."],
+    ["Yarim soat.","نِصْفُ سَاعَةٍ."],
+    ["Chorak dirham.","رُبْعُ دِرْهَمٍ."],
+    ["Bu shaharda ming kishi.","فِي هَذِهِ الْبَلْدَةِ أَلْفُ رَجُلٍ."],
+  ]
+},
+{
+  n:23, titleAr:"الدَّرْسُ الثَّالِثُ وَالعِشْرُونَ", titleUz:"23-dars",
+  topic:"Yil, oy, hafta, fasl, oylar nomi",
+  grammar:"Vaqt birliklari · الْفُصُولُ الأَرْبَعَةُ (4 fasl)",
+  text:"السَّنَةُ اِثْنَا عَشَرَ شَهْرًا. الشَّهْرُ ثَلاَثُونَ يَوْمًا. الأُسْبُوعُ سَبْعَةُ أَيَّامٍ. فُصُولُ السَّنَةِ أَرْبَعَةٌ: الرَّبِيعُ وَالصَّيْفُ وَالْخَرِيفُ وَالشِّتَاءُ. فِي الصَّيْفِ حَارٌّ وَفِي الشِّتَاءِ بَارِدٌ.",
+  trans:"Bir yil — o'n ikki oy. Bir oy — o'ttiz kun. Bir hafta — etti kun. Yil fasllari to'rtta: bahor, yoz, kuz va qish. Yozda issiq va qishda sovuq.",
+  vocab:[
+    ["سَنَةٌ","sanatun","yil","سَنَوَاتٌ"],
+    ["شَهْرٌ","šahrun","oy","شُهُورٌ"],
+    ["أُسْبُوعٌ","usbūʿun","hafta","أَسَابِيعُ"],
+    ["يَوْمٌ","yawmun","kun","أَيَّامٌ"],
+    ["فَصْلٌ","faṣlun","fasl","فُصُولٌ"],
+    ["رَبِيعٌ","rabīʿun","bahor",""],
+    ["صَيْفٌ","ṣayfun","yoz",""],
+    ["خَرِيفٌ","ḫarīfun","kuz",""],
+    ["شِتَاءٌ","šitāʾun","qish",""],
+    ["حَارٌّ","ḥārrun","issiq",""],
+    ["بَارِدٌ","bāridun","sovuq",""],
+    ["أَمْسِ","amsi","kecha",""],
+    ["الْيَوْمَ","al-yawma","bugun",""],
+    ["غَدًا","ġadan","ertaga",""],
+  ],
+  mashq:[
+    ["Bir yilda o'n ikki oy.","فِي السَّنَةِ اِثْنَا عَشَرَ شَهْرًا."],
+    ["Bir haftada etti kun.","فِي الأُسْبُوعِ سَبْعَةُ أَيَّامٍ."],
+    ["Yil fasllari to'rtta.","فُصُولُ السَّنَةِ أَرْبَعَةٌ."],
+    ["Yozda issiq.","فِي الصَّيْفِ حَارٌّ."],
+    ["Qishda sovuq.","فِي الشِّتَاءِ بَارِدٌ."],
+    ["Bugun madrasaga bordim.","الْيَوْمَ ذَهَبْتُ إِلَى الْمَدْرَسَةِ."],
+    ["Ertaga sinfga keladi.","غَدًا يَأْتِي إِلَى الْفَصْلِ."],
+  ]
+},
+{
+  n:24, titleAr:"الدَّرْسُ الرَّابِعُ وَالعِشْرُونَ", titleUz:"24-dars",
+  topic:"Tahorat, namoz vaqtlari",
+  grammar:"5 vaqt namoz · أَوْقَاتُ الصَّلاَةِ",
+  text:"الْمُسْلِمُ يَتَوَضَّأُ ثُمَّ يُصَلِّي. الصَّلَوَاتُ خَمْسٌ: الْفَجْرُ وَالظُّهْرُ وَالْعَصْرُ وَالْمَغْرِبُ وَالْعِشَاءُ. أَنَا صَلَّيْتُ الْفَجْرَ. هَلْ تَوَضَّأْتَ؟ — نَعَمْ. الْمَسْجِدُ كَبِيرٌ وَجَمِيلٌ. الإِمَامُ يَقْرَأُ الْقُرْآنَ.",
+  trans:"Musulmon tahorat qiladi, so'ngra namoz o'qiydi. Namozlar besh: bomdod, peshin, asr, shom va xufton. Men bomdodni o'qidim. Tahorat qildingmi? — Ha. Masjid katta va chiroyli. Imom Qur'on o'qiyapti.",
+  vocab:[
+    ["وُضُوءٌ","wuḍūʾun","tahorat",""],
+    ["صَلاَةٌ","ṣalātun","namoz","صَلَوَاتٌ"],
+    ["مَسْجِدٌ","masǧidun","masjid","مَسَاجِدُ"],
+    ["إِمَامٌ","imāmun","imom","أَئِمَّةٌ"],
+    ["قُرْآنٌ","qurʾānun","Qur'on",""],
+    ["فَجْرٌ","faǧrun","bomdod",""],
+    ["ظُهْرٌ","ẓuhrun","peshin",""],
+    ["عَصْرٌ","ʿaṣrun","asr",""],
+    ["مَغْرِبٌ","maġribun","shom",""],
+    ["عِشَاءٌ","ʿišāʾun","xufton",""],
+    ["تَوَضَّأَ","tawaḍḍaʾa","tahorat qildi",""],
+    ["يَتَوَضَّأُ","yatawaḍḍaʾu","tahorat qiladi",""],
+    ["صَلَّى","ṣallā","namoz o'qidi",""],
+    ["يُصَلِّي","yuṣallī","namoz o'qiydi",""],
+  ],
+  mashq:[
+    ["Tahorat qildingmi? — Ha.","هَلْ تَوَضَّأْتَ؟ — نَعَمْ."],
+    ["Musulmon tahorat qilib, namoz o'qiydi.","الْمُسْلِمُ يَتَوَضَّأُ ثُمَّ يُصَلِّي."],
+    ["Namozlar beshta.","الصَّلَوَاتُ خَمْسٌ."],
+    ["Bomdodni o'qidim.","صَلَّيْتُ الْفَجْرَ."],
+    ["Masjid katta.","الْمَسْجِدُ كَبِيرٌ."],
+    ["Imom Qur'on o'qiyapti.","الإِمَامُ يَقْرَأُ الْقُرْآنَ."],
+    ["Masjidga bor.","اِذْهَبْ إِلَى الْمَسْجِدِ."],
+  ]
+},
+{
+  n:25, titleAr:"الدَّرْسُ الْخَامِسُ وَالعِشْرُونَ", titleUz:"25-dars",
+  topic:"Inson tanasi 1: bosh, ko'z, quloq, burun, og'iz",
+  grammar:"Tana a'zolari · juftlik (مُثَنَّى) shakli",
+  text:"رَأْسُ الإِنْسَانِ فَوْقَ عُنُقِهِ. لِلْإِنْسَانِ عَيْنَانِ وَأُذُنَانِ. الْأَنْفُ بَيْنَ الْعَيْنَيْنِ. الْفَمُ تَحْتَ الْأَنْفِ. أَرَى بِعَيْنِي وَأَسْمَعُ بِأُذُنِي. اللِّسَانُ فِي الْفَمِ. الْأَسْنَانُ فِي الْفَمِ أَيْضًا.",
+  trans:"Insonning boshi bo'ynining ustida. Insonning ikki ko'zi va ikki qulog'i bor. Burun ikki ko'z o'rtasida. Og'iz burun ostida. Ko'zim bilan ko'raman, qulog'im bilan eshitaman. Til og'izda. Tishlar ham og'izda.",
+  vocab:[
+    ["رَأْسٌ","raʾsun","bosh","رُؤُوسٌ"],
+    ["عَيْنٌ","ʿaynun","ko'z","عُيُونٌ"],
+    ["أُذُنٌ","uḏunun","quloq","آذَانٌ"],
+    ["أَنْفٌ","anfun","burun","أُنُوفٌ"],
+    ["فَمٌ","famun","og'iz","أَفْوَاهٌ"],
+    ["لِسَانٌ","lisānun","til","أَلْسِنَةٌ"],
+    ["سِنٌّ","sinnun","tish","أَسْنَانٌ"],
+    ["إِنْسَانٌ","insānun","inson","أُنَاسٌ"],
+    ["بَيْنَ","bayna","o'rtasida",""],
+    ["رَأَى","raʾā","ko'rdi",""],
+    ["سَمِعَ","samiʿa","eshitdi",""],
+    ["يَسْمَعُ","yasmaʿu","eshitadi",""],
+    ["شَمَّ","šamma","hidladi",""],
+  ],
+  mashq:[
+    ["Bosh bo'yin ustida.","الرَّأْسُ فَوْقَ الْعُنُقِ."],
+    ["Insonda ikki ko'z bor.","لِلْإِنْسَانِ عَيْنَانِ."],
+    ["Burun ko'zlar o'rtasida.","الْأَنْفُ بَيْنَ الْعَيْنَيْنِ."],
+    ["Og'iz burun ostida.","الْفَمُ تَحْتَ الْأَنْفِ."],
+    ["Ko'z bilan ko'raman.","أَرَى بِعَيْنِي."],
+    ["Quloq bilan eshitaman.","أَسْمَعُ بِأُذُنِي."],
+    ["Til og'izda.","اللِّسَانُ فِي الْفَمِ."],
+  ]
+},
+{
+  n:26, titleAr:"الدَّرْسُ السَّادِسُ وَالعِشْرُونَ", titleUz:"26-dars",
+  topic:"Inson tanasi 2: bo'yin, soch, mo'ylov, soqol",
+  grammar:"Sifat va mavsuf birikmasi · sifat ham aniqlik oladi",
+  text:"الْعُنُقُ بَيْنَ الرَّأْسِ وَالصَّدْرِ. الشَّعْرُ فَوْقَ الرَّأْسِ. لِلرَّجُلِ شَارِبٌ وَلِحْيَةٌ. الْحَاجِبُ فَوْقَ الْعَيْنِ. الشَّعْرُ الْأَسْوَدُ جَمِيلٌ. لِأَخِي شَعْرٌ طَوِيلٌ. لاَ يُوجَدُ شَعْرٌ عَلَى رَأْسِ هَذَا الرَّجُلِ.",
+  trans:"Bo'yin bosh va ko'krak o'rtasida. Soch bosh ustida. Erkakda mo'ylov va soqol bor. Qosh ko'z ustida. Qora soch chiroyli. Akamning sochi uzun. Bu kishining boshida soch yo'q.",
+  vocab:[
+    ["عُنُقٌ","ʿunuqun","bo'yin","أَعْنَاقٌ"],
+    ["شَعْرٌ","šaʿrun","soch",""],
+    ["شَارِبٌ","šāribun","mo'ylov","شَوَارِبُ"],
+    ["لِحْيَةٌ","liḥyatun","soqol","لِحًى"],
+    ["حَاجِبٌ","ḥāǧibun","qosh","حَوَاجِبُ"],
+    ["جَبْهَةٌ","ǧabhatun","peshana","جِبَاهٌ"],
+    ["خَدٌّ","ḫaddun","yonoq","خُدُودٌ"],
+    ["شَفَةٌ","šafatun","lab","شِفَاهٌ"],
+    ["صَدْرٌ","ṣadrun","ko'krak","صُدُورٌ"],
+    ["أَسْوَدُ","aswadu","qora",""],
+    ["أَبْيَضُ","abyaḍu","oq",""],
+    ["جَمِيلٌ","ǧamīlun","chiroyli",""],
+    ["قَبِيحٌ","qabīḥun","xunuk",""],
+  ],
+  mashq:[
+    ["Bo'yin bosh va ko'krak o'rtasida.","الْعُنُقُ بَيْنَ الرَّأْسِ وَالصَّدْرِ."],
+    ["Soch bosh ustida.","الشَّعْرُ فَوْقَ الرَّأْسِ."],
+    ["Erkakda mo'ylov bor.","لِلرَّجُلِ شَارِبٌ."],
+    ["Qosh ko'z ustida.","الْحَاجِبُ فَوْقَ الْعَيْنِ."],
+    ["Akamning sochi uzun.","لِأَخِي شَعْرٌ طَوِيلٌ."],
+    ["Qora soch chiroyli.","الشَّعْرُ الْأَسْوَدُ جَمِيلٌ."],
+    ["Bu yuz chiroyli.","هَذَا الْوَجْهُ جَمِيلٌ."],
+  ]
+},
+{
+  n:27, titleAr:"الدَّرْسُ السَّابِعُ وَالعِشْرُونَ", titleUz:"27-dars",
+  topic:"Inson tanasi 3: qo'l, oyoq, tirsak, tizza",
+  grammar:"Mukaddam jumla · لِـ + zamir = -da bor (mendaki)",
+  text:"لِي يَدَانِ وَرِجْلاَنِ. الْيَدُ لَهَا أَصَابِعُ. أَصَابِعُ الْيَدِ خَمْسَةٌ. الْكَفُّ جُزْءٌ مِنَ الْيَدِ. الرُّكْبَةُ فِي وَسَطِ الرِّجْلِ. أَمْشِي بِرِجْلَيَّ وَأَكْتُبُ بِيَدِي. لاَ تَضْرِبْ أَخَاكَ بِيَدِكَ.",
+  trans:"Menda ikki qo'l va ikki oyoq bor. Qo'lda barmoqlar bor. Qo'l barmoqlari beshta. Kaft qo'lning bir qismi. Tizza oyoqning o'rtasida. Oyog'im bilan yuraman, qo'lim bilan yozaman. Akangni qo'ling bilan urma.",
+  vocab:[
+    ["يَدٌ","yadun","qo'l","أَيْدٍ"],
+    ["رِجْلٌ","riǧlun","oyoq","أَرْجُلٌ"],
+    ["إِصْبَعٌ","iṣbaʿun","barmoq","أَصَابِعُ"],
+    ["كَفٌّ","kaffun","kaft","أَكُفٌّ"],
+    ["مِرْفَقٌ","mirfaqun","tirsak","مَرَافِقُ"],
+    ["رُكْبَةٌ","rukbatun","tizza","رُكَبٌ"],
+    ["كَتِفٌ","katifun","yelka","أَكْتَافٌ"],
+    ["ظَهْرٌ","ẓahrun","orqa","ظُهُورٌ"],
+    ["بَطْنٌ","baṭnun","qorin","بُطُونٌ"],
+    ["قَلْبٌ","qalbun","yurak","قُلُوبٌ"],
+    ["جُزْءٌ","ǧuzʾun","qism","أَجْزَاءٌ"],
+    ["وَسَطٌ","wasaṭun","o'rta",""],
+  ],
+  mashq:[
+    ["Menda ikki qo'l bor.","لِي يَدَانِ."],
+    ["Qo'l barmoqlari beshta.","أَصَابِعُ الْيَدِ خَمْسَةٌ."],
+    ["Tizza oyoq o'rtasida.","الرُّكْبَةُ فِي وَسَطِ الرِّجْلِ."],
+    ["Oyog'im bilan yuraman.","أَمْشِي بِرِجْلَيَّ."],
+    ["Qo'lim bilan yozaman.","أَكْتُبُ بِيَدِي."],
+    ["Akangni urma.","لاَ تَضْرِبْ أَخَاكَ."],
+    ["Yurak ko'krakda.","الْقَلْبُ فِي الصَّدْرِ."],
+  ]
+},
+{
+  n:28, titleAr:"الدَّرْسُ الثَّامِنُ وَالعِشْرُونَ", titleUz:"28-dars",
+  topic:"Poyezd, vokzal, sayohat",
+  grammar:"سَافَرَ (sayohat qildi) · رَكِبَ + ulov turi",
+  text:"الْقِطَارُ سَرِيعٌ. ذَهَبْتُ إِلَى الْمَحَطَّةِ. اِشْتَرَيْتُ تَذْكَرَةً إِلَى بُخَارَى. الرَّاكِبُونَ كَثِيرُونَ فِي الْقِطَارِ. سَافَرْتُ مَعَ أَبِي إِلَى سَمَرْقَنْدَ. الطَّائِرَةُ أَسْرَعُ مِنَ الْقِطَارِ. أَيْنَ تُسَافِرُ؟ — إِلَى طَاشْكَنْدَ.",
+  trans:"Poyezd tez. Vokzalga bordim. Buxoroga chipta sotib oldim. Poyezdda yo'lovchilar ko'p. Otam bilan Samarqandga sayohat qildim. Samolyot poyezddan tezroq. Qayoqqa sayohat qilyapsan? — Toshkentga.",
+  vocab:[
+    ["قِطَارٌ","qiṭārun","poyezd","قُطُرٌ"],
+    ["مَحَطَّةٌ","maḥaṭṭatun","vokzal, bekat","مَحَطَّاتٌ"],
+    ["تَذْكَرَةٌ","taḏkiratun","chipta","تَذَاكِرُ"],
+    ["رَاكِبٌ","rākibun","yo'lovchi","رُكَّابٌ"],
+    ["طَائِرَةٌ","ṭāʾiratun","samolyot","طَائِرَاتٌ"],
+    ["سَفَرٌ","safarun","sayohat","أَسْفَارٌ"],
+    ["سَرِيعٌ","sarīʿun","tez",""],
+    ["بَطِيءٌ","baṭīʾun","sekin",""],
+    ["سَافَرَ","sāfara","sayohat qildi",""],
+    ["يُسَافِرُ","yusāfiru","sayohat qiladi",""],
+    ["وَصَلَ","waṣala","yetib keldi",""],
+    ["وَدَّعَ","waddaʿa","xayrlashdi",""],
+  ],
+  mashq:[
+    ["Poyezd tez.","الْقِطَارُ سَرِيعٌ."],
+    ["Vokzalga bordim.","ذَهَبْتُ إِلَى الْمَحَطَّةِ."],
+    ["Chipta sotib oldim.","اِشْتَرَيْتُ تَذْكَرَةً."],
+    ["Otam bilan Samarqandga sayohat qildim.","سَافَرْتُ مَعَ أَبِي إِلَى سَمَرْقَنْدَ."],
+    ["Samolyot poyezddan tezroq.","الطَّائِرَةُ أَسْرَعُ مِنَ الْقِطَارِ."],
+    ["Qayoqqa sayohat qilyapsan?","أَيْنَ تُسَافِرُ؟"],
+    ["Yo'lovchilar ko'p.","الرَّاكِبُونَ كَثِيرُونَ."],
+  ]
+},
+{
+  n:29, titleAr:"الدَّرْسُ التَّاسِعُ وَالعِشْرُونَ", titleUz:"29-dars",
+  topic:"Qishloq, shahar, hurmat-ehtirom",
+  grammar:"أَحْسَنُ مِنْ (...dan yaxshi) · solishtirma daraja",
+  text:"أَنَا أَعِيشُ فِي الْقَرْيَةِ. أَخِي يَعِيشُ فِي الْمَدِينَةِ. الْمَدِينَةُ كَبِيرَةٌ وَالْقَرْيَةُ صَغِيرَةٌ. فِي الْمَدِينَةِ مَدَارِسُ كَثِيرَةٌ. اِحْتَرِمْ مُعَلِّمَكَ. أَطِعْ وَالِدَيْكَ. الأَدَبُ أَحْسَنُ مِنَ الْعِلْمِ.",
+  trans:"Men qishloqda yashayman. Akam shaharda yashaydi. Shahar katta va qishloq kichik. Shaharda maktablar ko'p. O'qituvchingni hurmat qil. Ota-onangga itoat qil. Odob ilmdan yaxshiroq.",
+  vocab:[
+    ["قَرْيَةٌ","qaryatun","qishloq","قُرًى"],
+    ["مَدِينَةٌ","madīnatun","shahar","مُدُنٌ"],
+    ["أَدَبٌ","adabun","odob","آدَابٌ"],
+    ["عِلْمٌ","ʿilmun","ilm","عُلُومٌ"],
+    ["اِحْتِرَامٌ","iḥtirāmun","hurmat",""],
+    ["عَاشَ","ʿāša","yashadi",""],
+    ["يَعِيشُ","yaʿīšu","yashaydi",""],
+    ["اِحْتَرَمَ","iḥtarama","hurmat qildi",""],
+    ["يَحْتَرِمُ","yaḥtarimu","hurmat qiladi",""],
+    ["أَحْسَنُ","aḥsanu","yaxshiroq",""],
+    ["أَجْمَلُ","aǧmalu","chiroyliroq",""],
+    ["أَكْبَرُ","akbaru","kattaroq",""],
+    ["أَصْغَرُ","aṣġaru","kichikroq",""],
+  ],
+  mashq:[
+    ["Men qishloqda yashayman.","أَنَا أَعِيشُ فِي الْقَرْيَةِ."],
+    ["Shahar katta.","الْمَدِينَةُ كَبِيرَةٌ."],
+    ["Shaharda maktablar ko'p.","فِي الْمَدِينَةِ مَدَارِسُ كَثِيرَةٌ."],
+    ["O'qituvchingni hurmat qil.","اِحْتَرِمْ مُعَلِّمَكَ."],
+    ["Ota-onangga itoat qil.","أَطِعْ وَالِدَيْكَ."],
+    ["Odob ilmdan yaxshiroq.","الأَدَبُ أَحْسَنُ مِنَ الْعِلْمِ."],
+    ["Bu shahar kattaroq.","هَذِهِ الْمَدِينَةُ أَكْبَرُ."],
+  ]
+},
+{
+  n:30, titleAr:"الدَّرْسُ الثَّلاَثُونَ", titleUz:"30-dars",
+  topic:"Erkak/ayol shaklidagi sifatlar (takrorlash)",
+  grammar:"Sifatda jins: كَبِيرٌ → كَبِيرَةٌ · هَذَا/هَذِهِ moslik",
+  text:"هَذَا الْوَلَدُ كَبِيرٌ وَهَذِهِ الْبِنْتُ كَبِيرَةٌ. هَذَا الْكِتَابُ جَمِيلٌ وَهَذِهِ الْكُرَّاسَةُ جَمِيلَةٌ. الرَّجُلُ الطَّوِيلُ وَالْمَرْأَةُ الطَّوِيلَةُ. الْوَلَدُ الْمُؤَدَّبُ وَالْبِنْتُ الْمُؤَدَّبَةُ. الْفَرَسُ السَّرِيعُ وَالْبَقَرَةُ السَّرِيعَةُ.",
+  trans:"Bu bola katta va bu qiz katta. Bu kitob chiroyli va bu daftar chiroyli. Uzun erkak va uzun ayol. Odobli bola va odobli qiz. Tez ot va tez sigir.",
+  vocab:[
+    ["كَبِيرَةٌ","kabīratun","katta (ayol)",""],
+    ["صَغِيرَةٌ","ṣaġīratun","kichik (ayol)",""],
+    ["جَمِيلَةٌ","ǧamīlatun","chiroyli (ayol)",""],
+    ["طَوِيلَةٌ","ṭawīlatun","uzun (ayol)",""],
+    ["قَصِيرَةٌ","qaṣīratun","qisqa (ayol)",""],
+    ["مُؤَدَّبَةٌ","muʾaddabatun","odobli (ayol)",""],
+    ["نَظِيفَةٌ","naẓīfatun","toza (ayol)",""],
+    ["وَسِخَةٌ","wasiḫatun","iflos (ayol)",""],
+    ["سَرِيعَةٌ","sarīʿatun","tez (ayol)",""],
+    ["بَطِيئَةٌ","baṭīʾatun","sekin (ayol)",""],
+    ["لَذِيذَةٌ","laḏīḏatun","mazali (ayol)",""],
+    ["مَرْأَةٌ","marʾatun","ayol","نِسَاءٌ"],
+    ["شَيْخٌ","šayḫun","keksa, shayx","شُيُوخٌ"],
+  ],
+  mashq:[
+    ["Bu bola katta.","هَذَا الْوَلَدُ كَبِيرٌ."],
+    ["Bu qiz katta.","هَذِهِ الْبِنْتُ كَبِيرَةٌ."],
+    ["Bu kitob chiroyli.","هَذَا الْكِتَابُ جَمِيلٌ."],
+    ["Bu daftar chiroyli.","هَذِهِ الْكُرَّاسَةُ جَمِيلَةٌ."],
+    ["Uzun erkak va uzun ayol.","الرَّجُلُ الطَّوِيلُ وَالْمَرْأَةُ الطَّوِيلَةُ."],
+    ["Bu xona toza.","هَذِهِ الْحُجْرَةُ نَظِيفَةٌ."],
+    ["Odobli qiz.","الْبِنْتُ الْمُؤَدَّبَةُ."],
+    ["Bu ovqat mazali.","هَذَا الطَّعَامُ لَذِيذٌ."],
+  ]
+}
+];
+
+// ============== GRAMMAR DATA ==============
+const GRAMMAR = [
+  {title:"1. Ishorat ismlari — yaqindagi (bu)", html:`
+<table>
+<tr><th>Jins</th><th>Birlik</th><th>Ikkilik</th><th>Ko'plik</th></tr>
+<tr><td>Erkak</td><td class="ar">هَذَا</td><td class="ar">هَذَانِ</td><td class="ar">هَؤُلاَءِ</td></tr>
+<tr><td>Ayol</td><td class="ar">هَذِهِ</td><td class="ar">هَاتَانِ</td><td class="ar">هَؤُلاَءِ</td></tr>
+</table>`},
+  {title:"2. Ishorat ismlari — uzoqdagi (anavi)", html:`
+<table>
+<tr><th>Jins</th><th>Birlik</th><th>Ko'plik</th></tr>
+<tr><td>Erkak</td><td class="ar">ذَلِكَ</td><td class="ar">أُولَئِكَ</td></tr>
+<tr><td>Ayol</td><td class="ar">تِلْكَ</td><td class="ar">أُولَئِكَ</td></tr>
+</table>`},
+  {title:"3. O'tgan zamon (الْمَاضِي) — كَتَبَ yozdi", html:`
+<h3>G'oib (III shaxs)</h3>
+<table>
+<tr><th>Soni</th><th>Erkak</th><th>Ma'no</th><th>Ayol</th><th>Ma'no</th></tr>
+<tr><td>Birlik</td><td class="ar">كَتَبَ</td><td>u yozdi</td><td class="ar">كَتَبَتْ</td><td>u (ayol) yozdi</td></tr>
+<tr><td>Ikkilik</td><td class="ar">كَتَبَا</td><td>ikkisi yozdi</td><td class="ar">كَتَبَتَا</td><td>ikki ayol yozdi</td></tr>
+<tr><td>Ko'plik</td><td class="ar">كَتَبُوا</td><td>ular yozdilar</td><td class="ar">كَتَبْنَ</td><td>ular (ayol) yozdilar</td></tr>
+</table>
+<h3>Muxotab (II shaxs)</h3>
+<table>
+<tr><th>Soni</th><th>Erkak</th><th>Ma'no</th><th>Ayol</th></tr>
+<tr><td>Birlik</td><td class="ar">كَتَبْتَ</td><td>sen yozding</td><td class="ar">كَتَبْتِ</td></tr>
+<tr><td>Ko'plik</td><td class="ar">كَتَبْتُمْ</td><td>sizlar yozdingiz</td><td class="ar">كَتَبْتُنَّ</td></tr>
+</table>
+<h3>Mutakallim (I shaxs)</h3>
+<table>
+<tr><td class="ar">كَتَبْتُ</td><td>men yozdim</td></tr>
+<tr><td class="ar">كَتَبْنَا</td><td>biz yozdik</td></tr>
+</table>`},
+  {title:"4. Muzore (الْمُضَارِع) — يَكْتُبُ yozadi", html:`
+<h3>G'oib (III shaxs)</h3>
+<table>
+<tr><th>Soni</th><th>Erkak</th><th>Ayol</th></tr>
+<tr><td>Birlik</td><td class="ar">يَكْتُبُ — u yozadi</td><td class="ar">تَكْتُبُ — u(a) yozadi</td></tr>
+<tr><td>Ko'plik</td><td class="ar">يَكْتُبُونَ</td><td class="ar">يَكْتُبْنَ</td></tr>
+</table>
+<h3>Muxotab (II shaxs)</h3>
+<table>
+<tr><th>Soni</th><th>Erkak</th><th>Ayol</th></tr>
+<tr><td>Birlik</td><td class="ar">تَكْتُبُ — sen yozasan</td><td class="ar">تَكْتُبِينَ</td></tr>
+<tr><td>Ko'plik</td><td class="ar">تَكْتُبُونَ</td><td class="ar">تَكْتُبْنَ</td></tr>
+</table>
+<h3>Mutakallim</h3>
+<table>
+<tr><td class="ar">أَكْتُبُ</td><td>men yozaman</td></tr>
+<tr><td class="ar">نَكْتُبُ</td><td>biz yozamiz</td></tr>
+</table>`},
+  {title:"5. Amr (الأَمْر) — اُكْتُبْ yoz!", html:`
+<p style="font-size:13px;color:var(--muted)">Amr fe'li faqat II shaxsda bo'ladi.</p>
+<table>
+<tr><th>Soni</th><th>Erkak</th><th>Ayol</th></tr>
+<tr><td>Birlik</td><td class="ar">اُكْتُبْ — sen yoz</td><td class="ar">اُكْتُبِي</td></tr>
+<tr><td>Ko'plik</td><td class="ar">اُكْتُبُوا — yozinglar</td><td class="ar">اُكْتُبْنَ</td></tr>
+</table>`},
+  {title:"6. Muttasil (qo'shma) zamirlar", html:`
+<table>
+<tr><th>Zamir</th><th>Misol</th><th>Ma'no</th></tr>
+<tr><td class="ar">ـِي</td><td class="ar">كِتَابِي</td><td>mening kitobim</td></tr>
+<tr><td class="ar">ـكَ</td><td class="ar">كِتَابُكَ</td><td>sening (erkak)</td></tr>
+<tr><td class="ar">ـكِ</td><td class="ar">كِتَابُكِ</td><td>sening (ayol)</td></tr>
+<tr><td class="ar">ـهُ</td><td class="ar">كِتَابُهُ</td><td>uning (erkak)</td></tr>
+<tr><td class="ar">ـهَا</td><td class="ar">كِتَابُهَا</td><td>uning (ayol)</td></tr>
+<tr><td class="ar">ـنَا</td><td class="ar">كِتَابُنَا</td><td>bizning</td></tr>
+<tr><td class="ar">ـكُمْ</td><td class="ar">كِتَابُكُمْ</td><td>sizlarning</td></tr>
+<tr><td class="ar">ـهُمْ</td><td class="ar">كِتَابُهُمْ</td><td>ularning</td></tr>
+</table>
+<p style="font-size:13px;color:var(--muted);margin-top:8px">Diqqat: ot oxiriga zamir qo'shilganda <b>tanvin tushadi</b>.</p>`},
+  {title:"7. Shaxs zamirlari (munfasil)", html:`
+<table>
+<tr><th>Shaxs</th><th>Arabcha</th><th>Ma'no</th></tr>
+<tr><td>I birlik</td><td class="ar">أَنَا</td><td>men</td></tr>
+<tr><td>I ko'plik</td><td class="ar">نَحْنُ</td><td>biz</td></tr>
+<tr><td>II erkak</td><td class="ar">أَنْتَ</td><td>sen</td></tr>
+<tr><td>II ayol</td><td class="ar">أَنْتِ</td><td>sen (ayol)</td></tr>
+<tr><td>II ko'plik</td><td class="ar">أَنْتُمْ</td><td>sizlar</td></tr>
+<tr><td>III erkak</td><td class="ar">هُوَ</td><td>u</td></tr>
+<tr><td>III ayol</td><td class="ar">هِيَ</td><td>u (ayol)</td></tr>
+<tr><td>III ko'plik</td><td class="ar">هُمْ</td><td>ular</td></tr>
+</table>`},
+  {title:"8. So'roq so'zlari", html:`
+<table>
+<tr><th>Arabcha</th><th>Ma'no</th><th>Misol</th></tr>
+<tr><td class="ar">مَا؟</td><td>nima?</td><td class="ar">مَا هَذَا؟</td></tr>
+<tr><td class="ar">مَنْ؟</td><td>kim?</td><td class="ar">مَنْ هَذَا؟</td></tr>
+<tr><td class="ar">أَيْنَ؟</td><td>qaerda?</td><td class="ar">أَيْنَ الْكِتَابُ؟</td></tr>
+<tr><td class="ar">مَتَى؟</td><td>qachon?</td><td class="ar">مَتَى جِئْتَ؟</td></tr>
+<tr><td class="ar">لِمَ؟</td><td>nega?</td><td class="ar">لِمَ تَبْكِي؟</td></tr>
+<tr><td class="ar">هَلْ؟</td><td>-mi?</td><td class="ar">هَلْ قَرَأْتَ؟</td></tr>
+<tr><td class="ar">كَيْفَ؟</td><td>qanday?</td><td class="ar">كَيْفَ حَالُكَ؟</td></tr>
+<tr><td class="ar">كَمْ؟</td><td>qancha?</td><td class="ar">كَمْ يُسَاوِي؟</td></tr>
+</table>`},
+  {title:"9. Old qo'shimchalar (harf jarr)", html:`
+<p style="font-size:13px;color:var(--muted)">Bu so'zlardan keyin keluvchi ot <b>majrur</b> (kasra/zer bilan) bo'ladi.</p>
+<table>
+<tr><td class="ar">فِي</td><td>-da, ichida</td></tr>
+<tr><td class="ar">عَلَى</td><td>ustida, -ga</td></tr>
+<tr><td class="ar">إِلَى</td><td>-ga (yo'nalish)</td></tr>
+<tr><td class="ar">مِنْ</td><td>-dan</td></tr>
+<tr><td class="ar">بِـ</td><td>bilan</td></tr>
+<tr><td class="ar">مَعَ</td><td>bilan birga</td></tr>
+<tr><td class="ar">قَبْلَ</td><td>oldin</td></tr>
+<tr><td class="ar">بَعْدَ</td><td>keyin</td></tr>
+<tr><td class="ar">فَوْقَ</td><td>ustida (yuqorida)</td></tr>
+<tr><td class="ar">تَحْتَ</td><td>tagida</td></tr>
+<tr><td class="ar">أَمَامَ</td><td>oldida</td></tr>
+<tr><td class="ar">وَرَاءَ</td><td>orqasida</td></tr>
+</table>`},
+  {title:"10. Ko'plik shakllari", html:`
+<h3>Sog'lom erkak ko'plik</h3>
+<p class="ar-inline">مُسْلِمٌ → مُسْلِمُونَ</p> (musulmonlar)
+<h3>Sog'lom ayol ko'plik</h3>
+<p class="ar-inline">مُسْلِمَةٌ → مُسْلِمَاتٌ</p> · <p class="ar-inline">سَاعَةٌ → سَاعَاتٌ</p>
+<h3>Singan ko'plik (yodlash kerak)</h3>
+<table>
+<tr><th>Birlik</th><th>Ko'plik</th></tr>
+<tr><td class="ar">كِتَابٌ</td><td class="ar">كُتُبٌ</td></tr>
+<tr><td class="ar">قَلَمٌ</td><td class="ar">أَقْلاَمٌ</td></tr>
+<tr><td class="ar">دَرْسٌ</td><td class="ar">دُرُوسٌ</td></tr>
+<tr><td class="ar">بَابٌ</td><td class="ar">أَبْوَابٌ</td></tr>
+<tr><td class="ar">تِلْمِيذٌ</td><td class="ar">تَلاَمِذَةٌ</td></tr>
+<tr><td class="ar">مَدْرَسَةٌ</td><td class="ar">مَدَارِسُ</td></tr>
+<tr><td class="ar">وَلَدٌ</td><td class="ar">أَوْلاَدٌ</td></tr>
+<tr><td class="ar">أَخٌ</td><td class="ar">إِخْوَةٌ</td></tr>
+</table>`}
+];
+
+// ============== STATE ==============
+const STORAGE_KEY = "mabdaul_progress_v1";
+let state = loadState();
+
+function loadState(){
+  try{
+    const s = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+    return {
+      lessonProgress: s.lessonProgress || {},
+      cardStates: s.cardStates || {},
+      quizScores: s.quizScores || [],
+      theme: s.theme || "light",
+    };
+  }catch(e){return {lessonProgress:{},cardStates:{},quizScores:[],theme:"light"}}
+}
+function saveState(){localStorage.setItem(STORAGE_KEY,JSON.stringify(state))}
+
+// ============== THEME ==============
+document.documentElement.setAttribute("data-theme",state.theme);
+document.getElementById("themeBtn").textContent = state.theme==="dark"?"☀️":"🌙";
+document.getElementById("themeBtn").onclick = ()=>{
+  state.theme = state.theme==="dark"?"light":"dark";
+  document.documentElement.setAttribute("data-theme",state.theme);
+  document.getElementById("themeBtn").textContent = state.theme==="dark"?"☀️":"🌙";
+  saveState();
+};
+
+document.getElementById("resetBtn").onclick = ()=>{
+  if(confirm("Barcha progress o'chiriladi. Ishonchli?")){
+    localStorage.removeItem(STORAGE_KEY);
+    location.reload();
+  }
+};
+
+// ============== TABS ==============
+document.querySelectorAll("nav.tabs button").forEach(btn=>{
+  btn.onclick = ()=>showTab(btn.dataset.tab);
+});
+function showTab(name){
+  document.querySelectorAll("nav.tabs button").forEach(b=>b.classList.toggle("active",b.dataset.tab===name));
+  document.querySelectorAll("main section").forEach(s=>s.classList.toggle("active",s.id===name));
+  if(name==="home") renderHome();
+  if(name==="lessons") renderLessons();
+  if(name==="flash") renderFlashOptions();
+  if(name==="mashq") renderMashqOptions();
+  if(name==="quiz") renderQuizOptions();
+  if(name==="grammar") renderGrammar();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+// ============== HOME ==============
+function renderHome(){
+  const totalCards = LESSONS.reduce((a,l)=>a+l.vocab.length,0);
+  const learnedCards = Object.values(state.cardStates).filter(s=>s.level>=2).length;
+  const lessonsRead = Object.values(state.lessonProgress).filter(p=>p.viewed).length;
+  const mashqDone = Object.values(state.lessonProgress).reduce((a,p)=>a+(p.mashqDone||0),0);
+  const quizAvg = state.quizScores.length ? Math.round(state.quizScores.reduce((a,b)=>a+b,0)/state.quizScores.length) : 0;
+  const totalPct = Math.round((learnedCards/totalCards)*40 + (lessonsRead/LESSONS.length)*30 + (mashqDone/100)*30);
+
+  document.getElementById("statGrid").innerHTML = `
+    <div class="stat"><div class="v">${learnedCards}/${totalCards}</div><div class="l">So'zlar</div></div>
+    <div class="stat"><div class="v">${lessonsRead}/${LESSONS.length}</div><div class="l">Darslar</div></div>
+    <div class="stat"><div class="v">${mashqDone}</div><div class="l">Mashqlar</div></div>
+    <div class="stat"><div class="v">${quizAvg}%</div><div class="l">Test (o'rt)</div></div>
+  `;
+  const pct = Math.min(100,totalPct);
+  document.getElementById("totalPct").textContent = pct+"%";
+  document.getElementById("totalBar").style.width = pct+"%";
+
+  // Recommendation
+  let rec;
+  if(lessonsRead===0) rec = "🌱 Birinchi darsdan boshlang. \"Darslar\" tabini oching.";
+  else if(lessonsRead<5) rec = `📖 Hozir ${lessonsRead+1}-darsga o'ting. Avval lug'atni o'rganing, keyin matnni o'qing.`;
+  else if(learnedCards<lessonsRead*8) rec = "🃏 Lug'atni mustahkamlash kerak — Flashcards mashqini bajaring.";
+  else if(mashqDone<lessonsRead*5) rec = "✍️ Endi tarjima mashqi vaqti — Mashq tabini oching.";
+  else rec = "🎯 Testni boshlang — bilimingizni tekshiring.";
+  document.getElementById("recText").textContent = rec;
+}
+
+// ============== LESSONS ==============
+function renderLessons(){
+  document.getElementById("lessonDetail").style.display="none";
+  const listEl = document.getElementById("lessonsList");
+  listEl.style.display = "block";
+  listEl.innerHTML = LESSONS.map(l=>{
+    const p = state.lessonProgress[l.n] || {};
+    const wordsLearned = l.vocab.filter(v=>{
+      const k = `${l.n}_${v[0]}`;
+      return (state.cardStates[k]?.level||0)>=2;
+    }).length;
+    const pct = Math.round((wordsLearned/l.vocab.length)*100);
+    return `
+    <div class="lesson-row" onclick="openLesson(${l.n})">
+      <div class="num ${p.viewed?'done':''}">${l.n}</div>
+      <div class="info">
+        <div class="title">${l.titleUz} — <span class="ar-inline">${l.titleAr}</span></div>
+        <div class="topic">${l.topic}</div>
+      </div>
+      <div class="pct">${pct}%</div>
+    </div>`;
+  }).join("");
+}
+
+function openLesson(n){
+  const l = LESSONS.find(x=>x.n===n);
+  state.lessonProgress[n] = state.lessonProgress[n]||{};
+  state.lessonProgress[n].viewed = true;
+  saveState();
+
+  document.getElementById("lessonsList").style.display="none";
+  const d = document.getElementById("lessonDetail");
+  d.style.display = "block";
+  d.innerHTML = `
+    <button class="btn sec" onclick="renderLessons()">← Darslarga qaytish</button>
+    <div class="card" style="margin-top:14px">
+      <h2>${l.titleUz} · <span class="ar-inline">${l.titleAr}</span></h2>
+      <p class="muted"><b>Mavzu:</b> ${l.topic}</p>
+      <p class="muted"><b>Grammatika:</b> ${l.grammar}</p>
+    </div>
+    <div class="card">
+      <h3>📜 Arabcha matn</h3>
+      <div class="text-box ar">${l.text}</div>
+      <h3>🔁 O'zbekcha tarjima</h3>
+      <p style="background:var(--bg);padding:12px;border-radius:6px">${l.trans}</p>
+    </div>
+    <div class="card">
+      <h3>📔 Lug'at (${l.vocab.length} ta so'z)</h3>
+      <table>
+        <tr><th>Arabcha</th><th>Talaffuz</th><th>O'zbekcha</th><th>Ko'plik</th></tr>
+        ${l.vocab.map(v=>`<tr><td class="ar">${v[0]}</td><td><i>${v[1]}</i></td><td>${v[2]}</td><td class="ar">${v[3]||"—"}</td></tr>`).join("")}
+      </table>
+      <div class="btn-row">
+        <button class="btn" onclick="startFlashLesson(${l.n})">🃏 Bu darsning lug'atini mashq qil</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3>✍️ Mashq</h3>
+      <div class="btn-row">
+        <button class="btn" onclick="goMashq(${l.n})">${l.mashq.length} ta tarjimani bajarish</button>
+      </div>
+    </div>
+  `;
+}
+
+// ============== FLASHCARDS (SRS) ==============
+let fcQueue = [], fcIdx = 0, fcShowAnswer=false, fcDirection="ar2uz", fcSet=null;
+
+function renderFlashOptions(){
+  const sel = document.getElementById("fcLessonFilter");
+  sel.innerHTML = '<option value="all">Barcha darslar</option>' +
+    LESSONS.map(l=>`<option value="${l.n}">${l.titleUz} · ${l.topic.substring(0,30)}</option>`).join("");
+  document.getElementById("fcArea").style.display="none";
+}
+
+function startFlashLesson(n){
+  showTab("flash");
+  document.getElementById("fcLessonFilter").value = n;
+  startFlash("ar2uz");
+}
+
+function buildFlashQueue(lessonFilter){
+  const cards = [];
+  LESSONS.forEach(l=>{
+    if(lessonFilter!=="all" && String(l.n)!==String(lessonFilter)) return;
+    l.vocab.forEach(v=>{
+      const key = `${l.n}_${v[0]}`;
+      const st = state.cardStates[key] || {level:0, nextDue:0};
+      cards.push({key, ar:v[0], translit:v[1], uz:v[2], lesson:l.n, ...st});
+    });
+  });
+  // priority: due first, then new, then mastered
+  const now = Date.now();
+  cards.sort((a,b)=>{
+    const aDue = a.nextDue && a.nextDue<=now ? 0 : (a.level===0?1:2);
+    const bDue = b.nextDue && b.nextDue<=now ? 0 : (b.level===0?1:2);
+    if(aDue!==bDue) return aDue-bDue;
+    return Math.random()-0.5;
+  });
+  return cards.slice(0,20); // session of 20 cards
+}
+
+function startFlash(dir){
+  fcDirection = dir;
+  const lessonFilter = document.getElementById("fcLessonFilter").value;
+  fcQueue = buildFlashQueue(lessonFilter);
+  if(!fcQueue.length){alert("So'z topilmadi.");return}
+  fcIdx = 0;
+  fcShowAnswer = false;
+  document.getElementById("fcArea").style.display = "block";
+  document.getElementById("fcDirection").textContent = dir==="ar2uz" ? "عربى → O'zbekcha" : "O'zbekcha → عربى";
+  showFcCard();
+}
+function showFcCard(){
+  if(fcIdx>=fcQueue.length){
+    document.getElementById("fcCard").innerHTML = '<div style="font-size:1.5em">🎉</div><div style="font-size:1.1em;margin-top:10px">Sessiya tugadi!</div><div class="hint">Yangi sessiya boshlash uchun ortga qayting</div>';
+    document.getElementById("fcControls").style.display="none";
+    return;
+  }
+  document.getElementById("fcControls").style.display="none";
+  fcShowAnswer = false;
+  const c = fcQueue[fcIdx];
+  document.getElementById("fcProgress").textContent = `${fcIdx+1} / ${fcQueue.length} · ${c.lesson}-dars`;
+  const card = document.getElementById("fcCard");
+  if(fcDirection==="ar2uz"){
+    card.innerHTML = `<div class="ar" style="font-size:2.4em;color:var(--acc)">${c.ar}</div><div class="translit">${c.translit}</div><div class="hint">↑ Tarjimani ko'rish uchun bosing</div>`;
+  }else{
+    card.innerHTML = `<div class="uz" style="font-size:1.8em">${c.uz}</div><div class="hint">↑ Arabchani ko'rish uchun bosing</div>`;
+  }
+}
+function flipCard(){
+  if(fcIdx>=fcQueue.length) return;
+  if(fcShowAnswer) return;
+  fcShowAnswer = true;
+  const c = fcQueue[fcIdx];
+  const card = document.getElementById("fcCard");
+  if(fcDirection==="ar2uz"){
+    card.innerHTML = `<div class="ar" style="font-size:2.2em;color:var(--acc);opacity:.7">${c.ar}</div><div class="translit">${c.translit}</div><div class="uz" style="font-size:1.6em;margin-top:14px">${c.uz}</div>`;
+  }else{
+    card.innerHTML = `<div class="uz" style="font-size:1.4em;opacity:.7">${c.uz}</div><div class="ar" style="font-size:2.4em;color:var(--acc);margin-top:10px">${c.ar}</div><div class="translit">${c.translit}</div>`;
+  }
+  document.getElementById("fcControls").style.display="flex";
+}
+function rateCard(score){
+  const c = fcQueue[fcIdx];
+  const cur = state.cardStates[c.key] || {level:0, nextDue:0};
+  // simple SRS: 0=reset, 1=stay, 2=advance
+  if(score===0){cur.level = Math.max(0,cur.level-1); cur.nextDue = Date.now()+60*1000}
+  else if(score===1){cur.nextDue = Date.now()+30*60*1000}
+  else {cur.level = Math.min(5,cur.level+1); cur.nextDue = Date.now() + cur.level*24*60*60*1000}
+  state.cardStates[c.key] = cur;
+  saveState();
+  fcIdx++;
+  showFcCard();
+}
+function exitFlash(){
+  document.getElementById("fcArea").style.display="none";
+}
+
+// ============== MASHQ ==============
+function renderMashqOptions(){
+  const sel = document.getElementById("mashqLessonSel");
+  sel.innerHTML = LESSONS.map(l=>`<option value="${l.n}">${l.titleUz} — ${l.topic}</option>`).join("");
+  sel.onchange = ()=>showMashq(parseInt(sel.value));
+  if(!sel.value) sel.value = "1";
+  showMashq(parseInt(sel.value));
+}
+function goMashq(n){
+  showTab("mashq");
+  document.getElementById("mashqLessonSel").value = n;
+  showMashq(n);
+}
+function showMashq(n){
+  const l = LESSONS.find(x=>x.n===n);
+  const el = document.getElementById("mashqArea");
+  el.innerHTML = l.mashq.map((m,i)=>`
+    <div class="mashq-item">
+      <div class="uz">${i+1}. ${m[0]}</div>
+      <textarea id="mq_${n}_${i}" placeholder="Arabcha tarjimani yozing..."></textarea>
+      <div class="btn-row">
+        <button class="btn" onclick="showMashqAnswer(${n},${i})">Javobni ko'rsat</button>
+      </div>
+      <div class="mashq-answer" id="ma_${n}_${i}">
+        <div class="ar" style="font-size:1.3em">${m[1]}</div>
+      </div>
+    </div>
+  `).join("");
+}
+function showMashqAnswer(n,i){
+  document.getElementById(`ma_${n}_${i}`).classList.add("show");
+  state.lessonProgress[n] = state.lessonProgress[n]||{};
+  state.lessonProgress[n].mashqDone = (state.lessonProgress[n].mashqDone||0) + 1;
+  saveState();
+}
+
+// ============== QUIZ ==============
+let quizQs = [], quizIdx = 0, quizScore = 0;
+
+function renderQuizOptions(){
+  const sel = document.getElementById("quizLessonFilter");
+  sel.innerHTML = '<option value="all">Barcha darslardan</option>' +
+    LESSONS.map(l=>`<option value="${l.n}">${l.titleUz}</option>`).join("");
+  document.getElementById("quizArea").innerHTML = "";
+}
+
+function startQuiz(){
+  const filter = document.getElementById("quizLessonFilter").value;
+  const pool = [];
+  LESSONS.forEach(l=>{
+    if(filter!=="all" && String(l.n)!==String(filter)) return;
+    l.vocab.forEach(v=>{if(v[2]) pool.push({ar:v[0],uz:v[2],lesson:l.n})});
+  });
+  if(pool.length<4){alert("Yetarli so'z yo'q.");return}
+  // shuffle, take 10
+  pool.sort(()=>Math.random()-0.5);
+  quizQs = pool.slice(0,10).map(q=>{
+    const wrongs = pool.filter(p=>p.uz!==q.uz).sort(()=>Math.random()-0.5).slice(0,3).map(p=>p.uz);
+    const opts = [q.uz,...wrongs].sort(()=>Math.random()-0.5);
+    return {ar:q.ar,correct:q.uz,opts};
+  });
+  quizIdx = 0;
+  quizScore = 0;
+  showQuizQ();
+}
+function showQuizQ(){
+  const el = document.getElementById("quizArea");
+  if(quizIdx>=quizQs.length){
+    const pct = Math.round((quizScore/quizQs.length)*100);
+    state.quizScores.push(pct);
+    if(state.quizScores.length>20) state.quizScores.shift();
+    saveState();
+    el.innerHTML = `<div class="card" style="text-align:center">
+      <h2>🎯 Test tugadi</h2>
+      <div style="font-size:48px;font-weight:700;color:var(--acc);margin:20px 0">${quizScore}/${quizQs.length}</div>
+      <div style="font-size:24px">${pct}%</div>
+      <p style="margin-top:14px">${pct>=70?"✅ Ajoyib! Keyingi darsga o'ting.":"📚 Lug'atni takror ko'rib chiqing va qayta urinib ko'ring."}</p>
+      <button class="btn" style="margin-top:14px" onclick="startQuiz()">↻ Qayta urinish</button>
+    </div>`;
+    return;
+  }
+  const q = quizQs[quizIdx];
+  el.innerHTML = `
+    <div class="card">
+      <div class="muted">Savol ${quizIdx+1}/${quizQs.length} · Ball: ${quizScore}</div>
+      <div class="quiz-q ar" style="text-align:center">${q.ar}</div>
+      <div>Bu so'zning ma'nosi qaysi?</div>
+      ${q.opts.map(o=>`<button class="quiz-opt" data-val="${o}">${o}</button>`).join("")}
+    </div>
+  `;
+  el.querySelectorAll(".quiz-opt").forEach(btn=>{
+    btn.onclick = ()=>{
+      const chosen = btn.dataset.val;
+      el.querySelectorAll(".quiz-opt").forEach(b=>{
+        b.disabled = true;
+        if(b.dataset.val===q.correct) b.classList.add("correct");
+        if(b===btn && chosen!==q.correct) b.classList.add("wrong");
+      });
+      if(chosen===q.correct) quizScore++;
+      setTimeout(()=>{quizIdx++; showQuizQ()},900);
+    };
+  });
+}
+
+// ============== GRAMMAR ==============
+function renderGrammar(){
+  document.getElementById("grammarContent").innerHTML = GRAMMAR.map(g=>`
+    <div class="card grammar-block">
+      <h2>${g.title}</h2>
+      ${g.html}
+    </div>
+  `).join("");
+}
+
+// ============== INIT ==============
+renderHome();
+</script>
+
+</body>
+</html>
